@@ -31,3 +31,4 @@
 - (16:01) 아티팩트 v3.3 업데이트: version 1797577298-9b7e (seq 6). 층 높이(el)·천장(hc) 반영, 계단 16/30·에스컬 30°·손잡이 85/65, 큰 B019 공간 open2(4F road, B1 void), 겉벽 20m, 안내 패널 문구 갱신
 - AR MVP: /home/claude/shinjuku/ar_app.js + ar_template.html → out3/ar.html (약 290KB, net.json 내장). tools/ar_test.js(30개 경로 도착 확인), tools/ar_shot.py(크롬 스크린샷)
 - (16:05) v3.4 업데이트: version 1797577495-5923 (seq 7). photos.json id 정규식 1F~4F 허용, 안내 패널에 위치 기반 사진 연결·2020년도 표기. AR 파일 shinjuku_ar_mvp.html (안전 문구 추가). 사진 추정: 5m 간격 6195장 → 원본 126GB, 8K 41.6GB, 4K 10.4GB, 2K 1.9GB; 자유통로 45지점 4K 76MB
+- (19:23) v3.5: 도쿄도 시설 자료(CC BY 4.0) 추가 — builder/facilities.py, 가게 226·ATM 37·코인로커 23·표 발매기 18·매표소 6·안내소 9·AED 7·버스 승강장 12 등. 화살표 이동 STEP_D=12m(farPath). 아티팩트 1797589346-9978, 저장소 커밋 edfcfe6
