@@ -117,7 +117,7 @@ function build(S){HC=S.hc||3.4;const mb=new MB(),signs=[];
   const band=c==='B005'?hx('#f08a24'):c==='B006'?hx('#1aa260'):BAND[Math.floor(h1(ri)*BAND.length)],glass=GLASS[Math.floor(h1(ri+7)*GLASS.length)];let best=null;
   const front=SHOP.has(c)||c==='B005'||c==='B006';
   for(const e of r.e){const [ax,az,bx,bz,k]=e,L=Math.hypot(bx-ax,bz-az);
-   if(k==='front'&&front&&L>0.8){mb.wall(ax,az,bx,bz,0,2.55,glass,4);mb.wall(ax,az,bx,bz,2.55,3.05,band,5);mb.wall(ax,az,bx,bz,3.05,HC,base,3,0,0);if(c!=='B001'&&(!best||L>best.L))best={L,ax,az,bx,bz}}
+   if(k==='front'&&front&&L>0.8){mb.wall(ax,az,bx,bz,0,2.55,glass,4);mb.wall(ax,az,bx,bz,2.55,3.05,band,5);mb.wall(ax,az,bx,bz,3.05,HC,base,3,0,0);if((c!=='B001'||r.n)&&(!best||L>best.L))best={L,ax,az,bx,bz}}
    else if(k==='front'&&wc&&L>1.0){const t0=Math.max(0,0.5-0.6/L),t1=Math.min(1,0.5+0.6/L);
      mb.wall(ax,az,ax+(bx-ax)*t0,az+(bz-az)*t0,0,HC,base,3);mb.wall(ax+(bx-ax)*t1,az+(bz-az)*t1,bx,bz,0,HC,base,3);
      mb.wall(ax+(bx-ax)*t0,az+(bz-az)*t0,ax+(bx-ax)*t1,az+(bz-az)*t1,2.2,HC,base,3);
@@ -126,8 +126,20 @@ function build(S){HC=S.hc||3.4;const mb=new MB(),signs=[];
    else mb.wall(ax,az,bx,bz,0,HC,base,3)}
   if(best){const L=best.L,dx=(best.bx-best.ax)/L,dz=(best.bz-best.az)/L,mx=(best.ax+best.bx)/2,mz=(best.az+best.bz)/2;
    let nx=dz,nz=-dx;if(pip(mx+nx*0.3,mz+nz*0.3,r.p)){nx=-nx;nz=-nz}
+   if(c==='B001'||(r.n&&c!=='B005'&&c!=='B006'&&!wk)){if(r.n)signs.push({kind:'text',key:'t:'+r.n,x:mx+nx*0.06,z:mz+nz*0.06,y:2.8,nx,nz,w:Math.min(L*0.92,3.4),h:0.34});continue}
    const key=wk||(c==='B005'?'ticket':'info');const wide=key==='wc'?0.9:(key==='ticket'||key==='info')?1.5:0.48;
    signs.push({kind:'icon',key,x:mx+nx*0.04,z:mz+nz*0.04,y:front?2.8:2.75,nx,nz,w:wide,h:0.45})}}
+ for(const o of (S.tf||[])){const f=[o.fx||0,o.fz||1],rx=-f[1],rz=f[0],x=o.x,z=o.z,pole=()=>mb.box(x,z,rx,rz,0.08,0.08,0,2.45,COL.metal,8,COL.metal);
+  const sg=(key,y,w,h)=>signs.push({kind:key.startsWith('t:')?'text':'icon',key,x:x+f[0]*0.36,z:z+f[1]*0.36,y,nx:f[0],nz:f[1],w,h});
+  switch(o.t){case 'tmach':mb.box(x,z,rx,rz,0.95,0.55,0,1.75,hx('#2f6b4f'),8,hx('#1d2329'));sg('tmach',2.05,1.15,0.34);break;
+  case 'atm':mb.box(x,z,rx,rz,0.8,0.6,0,1.55,hx('#24476e'),8,hx('#1d2329'));sg('atm',1.85,1.15,0.34);break;
+  case 'locker':mb.box(x,z,rx,rz,1.8,0.5,0,1.9,hx('#b9b29c'),3,hx('#8d8778'));sg('locker',2.15,1.15,0.34);break;
+  case 'aed':mb.box(x,z,rx,rz,0.45,0.25,0.9,1.5,hx('#ececec'),8,hx('#ececec'));sg('aed',1.72,0.6,0.3);break;
+  case 'info2':case 'tofc':mb.box(x,z,rx,rz,1.6,0.7,0,1.05,hx('#d9d4c8'),8,hx('#f2efe8'));sg(o.t==='tofc'?'ticket':'info',2.2,1.5,0.45);break;
+  case 'wc2':pole();sg(/多目的|Universal/.test(o.n)?'wcx':(/女/.test(o.n)?'wcf':(/男/.test(o.n)?'wcm':'wc')),2.55,/多目的|女|男/.test(o.n)?0.48:0.9,0.45);break;
+  case 'baby':case 'rest':pole();sg(o.t,2.55,1.15,0.34);break;
+  case 'bus':pole();sg('b:'+o.n,2.55,0.9,0.45);break;
+  default:if(o.n){pole();sg('t:'+o.n,2.6,3.0,0.32)}}}
  for(const o of S.cols){const p=o.p,n=p.length/2;let u=0;for(let i=0;i<n;i++){const j=(i+1)%n;mb.wall(p[2*i],p[2*i+1],p[2*j],p[2*j+1],0,HC,COL.col,8,u);u+=Math.hypot(p[2*j]-p[2*i],p[2*j+1]-p[2*i+1])}}
  for(const v of S.vert){if(v[0]==='v'){elevator(mb,v,S,signs);continue}
   if(v[7]<0)stairsDown(mb,v,S);else stairs(mb,v,S);
@@ -136,7 +148,7 @@ function build(S){HC=S.hc||3.4;const mb=new MB(),signs=[];
   if(v[7]<0&&v[10]&&v[12]){const [k,cx,cz,ux,uz,L]=v;signs.push({kind:'exit',key:v[10],x:cx-ux*(L/2+0.32),z:cz-uz*(L/2+0.32),y:2.3,nx:-ux,nz:-uz,w:1.15,h:0.36})}}
  return {data:new Float32Array(mb.a),count:mb.a.length/12,signs}}
 function assemble(arr){const S={fl:[],fo:[],paths:[],gf:[],ce:[],rooms:[],cols:[],walls:[],opens:[],vert:[],fac:[],nodes:[],zone:[],links:[]};
- for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'fl':S.fl.push(r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.r);break;case 'ce':S.ce.push(r.r);break;
+ for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.r);break;case 'ce':S.ce.push(r.r);break;
   case 'room':S.rooms.push(r);break;case 'col':S.cols.push(r);break;case 'wall':S.walls.push(r.w);break;case 'open':S.opens.push(r.o);break;case 'vert':S.vert.push(r.v);break;case 'fac':S.fac.push(r);break;
   case 'node':S.nodes.push([r.x,r.z]);S.zone.push(r.zone);break;case 'link':S.links.push([r.a,r.b]);break}}return S}
 G.RVMESH={build,HC,COL,pip,walkable,hx,MB,assemble,FH};

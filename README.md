@@ -16,9 +16,12 @@ GitHub Pages(Settings → Pages → Branch `main`, 폴더 `/docs`)를 켜면 두
 ## 다시 만들기
 1. 원자료 Shapefile을 받아 풀기: https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2
 2. `python3 -I builder/build3.py <shp 폴더> docs`
-3. `cp src/rv_mesh.js src/rv_app.js docs/` 후, AR은 `src/ar_template.html`에 `docs/net.json`과 `src/ar_app.js`를 끼워 `docs/ar.html` 생성
+3. 가게·시설: 도쿄도 자료 zip(https://www.toshiseibi.metro.tokyo.lg.jp/kiban/shinjuku_terminal/pdf/shisetsu_root.zip)을 풀고 `python3 -I builder/facilities.py <풀린 폴더> docs`
+4. `cp src/rv_mesh.js src/rv_app.js docs/` 후, AR은 `src/ar_template.html`에 `docs/net.json`과 `src/ar_app.js`를 끼워 `docs/ar.html` 생성
 
 ## 자료 출처
 出典：国土交通省 高精度測位社会プロジェクト「新宿駅周辺屋内地図データ」（2020年度、https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2）を加工して作成。
+가게 이름·표 발매기·ATM·코인로커·AED 등: 東京都都市整備局「新宿駅周辺の施設情報及び施設から目的地への移動ルート情報」（令和5年2月改訂、CC BY 4.0、https://catalog.data.metro.tokyo.lg.jp/dataset/t000008d0000000037）を加工して作成。자료 자체에 '조사 당시 정보라 현재 가게와 다를 수 있다'는 단서가 있어요.
+
 이 저장소의 화면과 자료는 위 자료를 가공한 것이며, 국토교통성이 만든 것이 아닙니다.
 층 높이·천장 높이·겉벽 높이는 추정값이에요(계산 방법은 NOTES.md).

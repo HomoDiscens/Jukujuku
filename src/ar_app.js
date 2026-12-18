@@ -26,10 +26,10 @@ function opOf(lk,n){if(lk==='B2'&&(n==='西改札'||n==='東改札'))return '丸
  if(lk==='B1'){if(['西改札','東改札','中央東改札','中央西改札','JR中央西口','ルミネ口'].includes(n))return 'JR';if(n==='西口地下改札')return '小田急';if(n.startsWith('京王')||n==='新都心口')return '京王';if(n.startsWith('大江戸線'))return '大江戸線'}
  return ''}
 const POI=(NET.poi||[]).map(p=>({t:p[0],n:p[1],lv:p[2],i:(BASE[p[2]]||0)+p[3]})).filter(p=>BASE[p.lv]!==undefined&&p.i<NN);
-const PT={exit:'출구',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',ticket:'매표소'};
-const PCAT=[['exit','출구'],['gate','개찰구'],['wc','화장실'],['ev','엘리베이터'],['info','안내소·매표소']];
-const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','nurse'].includes(p.t):c==='info'?['info','ticket'].includes(p.t):p.t===c;
-const plab=p=>{if(p.t==='exit')return '출구 '+p.n;if(p.t==='gate'){const o=opOf(p.lv,p.n);return p.n+(o?' ('+o+')':'')}return PT[p.t]+(p.n&&!/^(男|女|多目的)/.test(p.n)?' '+p.n:'')};
+const PT={exit:'출구',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',wc2:'화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',info2:'안내소',ticket:'매표소',tofc:'매표소',tmach:'표 발매기',atm:'ATM',locker:'코인로커',aed:'AED',baby:'유모차·기저귀',bus:'버스 승강장',rest:'휴게소',shop:''};
+const PCAT=[['exit','출구'],['gate','개찰구'],['wc','화장실'],['ev','엘리베이터'],['info','안내소·매표소'],['tmach','표 발매기'],['shop','가게'],['atm','ATM·코인로커'],['etc','AED·버스·기타']];
+const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','wc2','nurse'].includes(p.t):c==='info'?['info','info2','ticket','tofc'].includes(p.t):c==='atm'?['atm','locker'].includes(p.t):c==='etc'?['aed','baby','bus','rest'].includes(p.t):p.t===c;
+const plab=p=>{if(p.t==='exit')return '출구 '+p.n;if(p.t==='gate'){const o=opOf(p.lv,p.n);return p.n+(o?' ('+o+')':'')}if(p.t==='shop')return p.n;if(['tofc','info2','bus'].includes(p.t))return PT[p.t]+' '+p.n;if(['tmach','atm','locker','aed','baby','rest','wc2'].includes(p.t))return PT[p.t]+(p.t==='wc2'&&/多目的/.test(p.n)?' (다목적)':'');return PT[p.t]+(p.n&&!/^(男|女|多目的)/.test(p.n)?' '+p.n:'')};
 const lvKo=li=>LVM[li].ko;
 // ---------- 길찾기 ----------
 function dijkFrom(s){const D=new Float64Array(NN).fill(Infinity),PV=new Int32Array(NN).fill(-1),PE=new Array(NN),H=[];

@@ -53,7 +53,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#c9cdd2;font-family:-a
 <div id="mwrap"><canvas id="mini"></canvas><button id="mclose" aria-label="지도 닫기">✕</button></div>
 <div id="ctl"><button id="zin" aria-label="확대">＋</button><button id="zout" aria-label="축소">－</button><button id="cmpb" aria-label="북쪽 보기"><span id="cmp"></span><span id="hd"></span></button></div>
 <div id="hint">드래그해서 둘러보기<br>바닥 화살표나 바닥을 눌러 이동<br>노란 화살표·노란 단추로 다른 층 이동<br>오른쪽 층 단추(4F~B3)로 층 바꾸기</div>
-<div id="cred">出典：国土交通省 高精度測位社会プロジェクト「新宿駅周辺屋内地図データ」（2020年度）を加工して作成</div>
+<div id="cred">出典：国土交通省 高精度測位社会プロジェクト「新宿駅周辺屋内地図データ」（2020年度）、東京都「新宿駅周辺の施設情報」（CC BY 4.0）を加工して作成</div>
 <div id="info"><div class="card">
 <h2>신주쿠역 로드뷰 · 지하 3층 ~ 4층</h2>
 <div>사람 눈높이(1.6m)에서 역 안팎을 걷는 화면이에요. 위쪽 '길찾기'로 출구·개찰구·화장실·엘리베이터를 고르면 바닥에 파란 길이 표시되고, '따라가기'로 자동으로 걸어가요. 지점은 공식 보행 네트워크 선을 따라 약 5m 간격으로 놓았고, 계단·에스컬레이터·엘리베이터로 층을 오가요. 한쪽 방향 에스컬레이터는 실제로 움직이는 방향으로만 타져요. 층 자료는 처음 갈 때 불러와요.</div>
@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#c9cdd2;font-family:-a
 <h3>나중에 실제 사진으로 바꾸기</h3>
 <div>360° 사진(가로:세로 2:1)을 <code>photos.json</code>에 위도·경도·층·촬영 방향과 함께 적으면, 3m 안의 가장 가까운 지점이 3D 대신 사진으로 보여요. 지점 번호(예: B1-0123)는 지도를 다시 만들면 바뀔 수 있어서, 사진은 번호보다 위치로 묶는 게 안전해요. 링크 끝의 #번호를 공유하면 같은 자리에서 열려요.</div>
 <h3>자료 출처</h3>
-<div class="src">出典：国土交通省 高精度測位社会プロジェクト<br>「新宿駅周辺屋内地図データ」（国土交通省）（https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2）を加工して作成<br>이 화면은 위 자료를 가공해 만든 것이며, 국토교통성이 만든 것이 아닙니다.</div>
+<div class="src">가게 이름·표 발매기·ATM·코인로커·AED 등: 東京都都市整備局「新宿駅周辺の施設情報及び施設から目的地への移動ルート情報」（令和5年2月改訂、CC BY 4.0、https://catalog.data.metro.tokyo.lg.jp/dataset/t000008d0000000037）を加工して作成<br>出典：国土交通省 高精度測位社会プロジェクト<br>「新宿駅周辺屋内地図データ」（国土交通省）（https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2）を加工して作成<br>이 화면은 위 자료를 가공해 만든 것이며, 국토교통성이 만든 것이 아닙니다.</div>
 <button id="iclose">닫기</button></div></div>
 <div id="err"><div class="card"><b>3D 화면을 켤 수 없어요</b><br>이 기기나 브라우저에서 WebGL을 쓸 수 없어요. 다른 브라우저로 열어 보세요.</div></div>
 <div id="load">신주쿠역 로드뷰를 불러오는 중…</div>

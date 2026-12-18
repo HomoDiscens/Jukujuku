@@ -47,6 +47,7 @@ function drawDir(c,items,w,h,title){c.fillStyle='#24282c';c.fillRect(0,0,w,h);c.
   else{c.fillStyle='#5b6b80';rr(c,tx,22,34,34,6);c.fill();c.fillStyle='#fff';c.font='800 22px '+sans;c.textAlign='center';c.fillText(it.dn?'↓':'↑',tx+17,40);tx+=42}
   c.textAlign='left';c.fillStyle=it.type==='exit'?'#ffd400':'#fff';fit(c,it.jp,IW-(tx-x0)-8,36,'700');c.fillText(it.jp,tx,40);
   c.font='500 19px '+sans;c.fillStyle='#c9d0d6';c.fillText(it.en,x0+60,78)})}
+function drawText(c,t,w,h){c.fillStyle='#22262b';rr(c,0,0,w,h,6);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';fit(c,t,w-20,Math.round(h*0.62),'700');c.fillText(t,w/2,h/2+1)}
 function drawIcon(c,k,w,h){c.fillStyle='#ffffff';rr(c,0,0,w,h,10);c.fill();
  const one=(x,bg,kind)=>{c.fillStyle=bg;rr(c,x+4,4,h-8,h-8,8);c.fill();c.fillStyle='#fff';c.strokeStyle='#fff';c.lineCap='round';const cx=x+h/2,hd=(px,py,r)=>{c.beginPath();c.arc(px,py,r,0,7);c.fill()};
   if(kind==='m'){hd(cx,h*0.24,h*0.09);c.fillRect(cx-h*0.12,h*0.36,h*0.24,h*0.3);c.fillRect(cx-h*0.11,h*0.6,h*0.09,h*0.26);c.fillRect(cx+h*0.02,h*0.6,h*0.09,h*0.26)}
@@ -61,6 +62,10 @@ function drawIcon(c,k,w,h){c.fillStyle='#ffffff';rr(c,0,0,w,h,10);c.fill();
  else if(k==='noentry'){c.fillStyle='#ffffff';rr(c,0,0,w,h,10);c.fill();c.fillStyle='#d7262e';c.beginPath();c.arc(w/2,h/2,h*0.42,0,7);c.fill();c.fillStyle='#fff';c.fillRect(w/2-h*0.28,h/2-h*0.08,h*0.56,h*0.16)}
  else if(k.startsWith('x:')){c.fillStyle='#1f2326';rr(c,0,0,w,h,8);c.fill();c.fillStyle='#ffd400';c.fillRect(10,10,h-20,h-20);c.fillStyle='#1f2326';c.font='800 '+Math.round(h*0.42)+'px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText('出',h/2,h/2+1);
   c.fillStyle='#ffd400';c.textAlign='left';fit(c,k.slice(2),w-h-14,Math.round(h*0.56),'800');c.fillText(k.slice(2),h+4,h/2+2)}
+ else if(k==='tmach'){one(0,'#2f8f5b','券');lab(h,'券売機 표 발매기','#2f8f5b')}else if(k==='atm'){one(0,'#24569e','¥');lab(h,'ATM','#24569e')}else if(k==='locker'){one(0,'#6b6f76','鍵');lab(h,'コインロッカー','#6b6f76')}
+ else if(k==='aed'){c.fillStyle='#e8262e';rr(c,0,0,w,h,10);c.fill();c.fillStyle='#fff';c.font='800 58px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText('AED',w/2,h/2+3)}
+ else if(k==='baby'){one(0,'#e06aa0','赤');lab(h,'ベビー休憩','#e06aa0')}else if(k==='rest'){one(0,'#7a6a52','休');lab(h,'休憩所','#7a6a52')}
+ else if(k.startsWith('b:')){c.fillStyle='#1f2326';rr(c,0,0,w,h,10);c.fill();c.fillStyle='#ffd400';c.font='800 30px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText('のりば',w/2,h*0.28);c.font='800 52px '+sans;c.fillText(k.slice(2),w/2,h*0.68)}
  else one(0,'#3b4252','EV')}
 function drawGate(c,name,op,w,h){c.fillStyle='#1d2329';c.fillRect(0,0,w,h);let tx=16;if(op.s){c.fillStyle=op.c;rr(c,14,22,Math.max(56,op.s.length*24+16),56,8);c.fill();c.fillStyle='#fff';c.font='800 24px '+sans;c.textAlign='center';c.textBaseline='middle';const bw=Math.max(56,op.s.length*24+16);c.fillText(op.s,14+bw/2,51);tx=bw+28}
  c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';fit(c,name,w-tx-10,36,'700');c.fillText(name,tx,42);c.font='500 19px '+sans;c.fillStyle='#c9d0d6';c.fillText((op.en?op.en+' ':'')+'Ticket Gate',tx+2,78)}
@@ -96,8 +101,8 @@ function buildLevel(k){if(LS[k])return LS[k];const S=LVD[k],mesh=RM.build(S),P=s
  const gp={};for(const o of S.opens){if(!o[4])continue;const L=Math.hypot(o[2]-o[0],o[3]-o[1]),ux=(o[2]-o[0])/L,uz=(o[3]-o[1])/L,mx=(o[0]+o[2])/2,mz=(o[1]+o[3])/2;
   if(gp[o[4]]===undefined){const op=opOf(k,o[4]);gp[o[4]]=plate(440,SH,c=>drawGate(c,o[4],op,440,SH))}const W=Math.min(1.85,Math.max(1.1,L*0.6));
   for(const sd of [1,-1]){const nx=-uz*sd,nz=ux*sd;Q.push({x:mx+nx*0.15,z:mz+nz*0.15,y:2.72,rx:nz,rz:-nx,w:W,h:W*SH/440,plate:gp[o[4]]})}}
- const ip={};for(const s of mesh.signs){const key=s.kind==='exit'?'x:'+s.key:s.key;if(ip[key]===undefined){const w=(key==='wc'||key==='esc_up'||key==='esc_dn')?200:(key==='ticket'||key==='info')?340:key.startsWith('x:')?Math.max(190,100+key.length*36):100;ip[key]=[plate(w,100,c=>drawIcon(c,key,w,100)),w/100]}
-  const hh=s.h,ww=s.kind==='exit'?hh*ip[key][1]:s.w;Q.push({x:s.x+s.nx*0.03,z:s.z+s.nz*0.03,y:s.y,rx:s.nz,rz:-s.nx,w:ww,h:hh,plate:ip[key][0]})}
+ const ip={};for(const s of mesh.signs){const key=s.kind==='exit'?'x:'+s.key:s.key;if(ip[key]===undefined){if(key.startsWith('t:')){const w=Math.min(560,Math.max(120,24+[...key.slice(2)].length*38));ip[key]=[plate(w,64,c=>drawText(c,key.slice(2),w,64)),w/64]}else{const w=(key==='wc'||key==='esc_up'||key==='esc_dn')?200:(key==='ticket'||key==='info'||key==='tmach'||key==='atm'||key==='locker'||key==='baby'||key==='rest')?340:key==='aed'?200:key.startsWith('b:')?200:key.startsWith('x:')?Math.max(190,100+key.length*36):100;ip[key]=[plate(w,100,c=>drawIcon(c,key,w,100)),w/100]}}
+  const hh=s.h,ww=s.kind==='exit'?hh*ip[key][1]:s.kind==='text'?Math.min(s.w,hh*ip[key][1]):s.w;Q.push({x:s.x+s.nx*0.03,z:s.z+s.nz*0.03,y:s.y,rx:s.nz,rz:-s.nx,w:ww,h:hh,plate:ip[key][0]})}
  const SB=new RM.MB(),done=new Set();for(const q of Q){if(!q.box||done.has(q.box))continue;done.add(q.box);const s=q.box,W=Math.max(...Q.filter(o=>o.box===s).map(o=>o.w))+0.1;
   SB.box(s.x,s.z,s.tx,s.tz,W,0.08,2.42,2.9,RM.COL.dark,0);for(const sd of [-0.42,0.42])SB.box(s.x+s.tx*W*sd,s.z+s.tz*W*sd,1,0,0.03,0.03,2.9,S.hc||HC,RM.COL.metal,8)}
  const L={S,mesh,PL,Q,SBD:new Float32Array(SB.a)};LS[k]=L;return L}
@@ -241,19 +246,25 @@ function pathTo(t){if(t===st.cur)return [];const {NX,D}=dijk([t]);if(!isFinite(D
 function jump(i){if(st.anim)return;fadeTo(1,200);setTimeout(()=>withLevel(i,()=>{setNode(i);fadeTo(0,350)}),RED?0:210)}
 function tap(x,y){if(st.anim)return;st.follow=false;const C=cam();
  let best=null,bd=48;for(const a of ARW){const s=proj(C,a.x,0.03,a.z);if(!s)continue;const d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best=a}}
- if(best){goPath([best.j]);return}
+ if(best){goPath(best.cross?[best.j]:farPath(best.j));return}
  const nx=(x/W)*2-1,ny=1-(y/H)*2,d=[C.f[0]+C.r[0]*nx*C.tanX+C.u[0]*ny*C.tanY,C.f[1]+C.r[1]*nx*C.tanX+C.u[1]*ny*C.tanY,C.f[2]+C.r[2]*nx*C.tanX+C.u[2]*ny*C.tanY];
  if(d[1]>-0.02)return;const t=-st.py/d[1],hx=st.px+d[0]*t,hz=st.pz+d[2]*t;if(t>60)return;
  const [k,dd]=nearest(hx,hz,st.lv);if(k<0||dd>4.5)return;
- if(k===st.cur){const vx=hx-st.px,vz=hz-st.pz,vl=Math.hypot(vx,vz);if(vl<0.8)return;let b=null,bc=0.5;for(const e of ADJ[st.cur]){if(e.x)continue;const c=((N[e.j][0]-st.px)*vx+(N[e.j][1]-st.pz)*vz)/(e.d*vl);if(c>bc){bc=c;b=e.j}}if(b!==null)goPath([b]);return}
+ if(k===st.cur){const vx=hx-st.px,vz=hz-st.pz,vl=Math.hypot(vx,vz);if(vl<0.8)return;let b=null,bc=0.5;for(const e of ADJ[st.cur]){if(e.x)continue;const c=((N[e.j][0]-st.px)*vx+(N[e.j][1]-st.pz)*vz)/(e.d*vl);if(c>bc){bc=c;b=e.j}}if(b!==null)goPath(farPath(b));return}
  goPath(pathTo(k))}
-function step(back){const fx=Math.sin(st.yaw)*(back?-1:1),fz=-Math.cos(st.yaw)*(back?-1:1);let b=null,bc=Math.cos(0.9);for(const a of ARW){if(a.cross)continue;const c=a.dx*fx+a.dz*fz;if(c>bc){bc=c;b=a.j}}if(b!==null)goPath([b])}
+let POIAT=null;const STEP_D=12;   // 화살표 한 번에 가는 거리(m): 곧게 이어지는 지점은 건너뜀
+function farPath(j){const p=[j];if(ADJ[st.cur].some(e=>e.j===j&&e.x))return p;let prev=st.cur,c=j,d=Math.hypot(N[j][0]-N[prev][0],N[j][1]-N[prev][1]);
+ while(d<STEP_D&&p.length<12){if(POIAT&&POIAT.has(c))break;const dx=N[c][0]-N[prev][0],dz=N[c][1]-N[prev][1],dl=Math.hypot(dx,dz)||1;let b=null,bc=0.82,nw=0;
+  for(const e of ADJ[c]){if(e.j===prev)continue;if(e.x){nw=9;continue}nw++;const c2=((N[e.j][0]-N[c][0])*dx+(N[e.j][1]-N[c][1])*dz)/(e.d*dl);if(c2>bc){bc=c2;b=e}}
+  if(!b||nw>3)break;const nd=d+b.d;if(nd>STEP_D+4)break;prev=c;c=b.j;d=nd;p.push(c)}
+ return p}
+function step(back){const fx=Math.sin(st.yaw)*(back?-1:1),fz=-Math.cos(st.yaw)*(back?-1:1);let b=null,bc=Math.cos(0.9);for(const a of ARW){if(a.cross)continue;const c=a.dx*fx+a.dz*fz;if(c>bc){bc=c;b=a.j}}if(b!==null)goPath(farPath(b))}
 // ---------- 길찾기 ----------
 const POI=(NET.poi||[]).map(p=>({t:p[0],n:p[1],lv:p[2],i:(BASE[p[2]]||0)+p[3]})).filter(p=>BASE[p.lv]!==undefined&&p.i<NN);
-const PT={exit:'출구',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',ticket:'매표소'};
-const PCAT=[['exit','출구'],['gate','개찰구'],['wc','화장실'],['ev','엘리베이터'],['info','안내소·매표소']];
-const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','nurse'].includes(p.t):c==='info'?['info','ticket'].includes(p.t):p.t===c;
-const plab=p=>p.t==='exit'?'출구 '+p.n:p.t==='gate'?p.n:PT[p.t]+(p.n&&!/^(男|女|多目的)/.test(p.n)?' '+p.n:'');
+const PT={exit:'출구',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',wc2:'화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',info2:'안내소',ticket:'매표소',tofc:'매표소',tmach:'표 발매기',atm:'ATM',locker:'코인로커',aed:'AED',baby:'유모차·기저귀',bus:'버스 승강장',rest:'휴게소',shop:''};
+const PCAT=[['exit','출구'],['gate','개찰구'],['wc','화장실'],['ev','엘리베이터'],['info','안내소·매표소'],['tmach','표 발매기'],['shop','가게'],['atm','ATM·코인로커'],['etc','AED·버스·기타']];
+const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','wc2','nurse'].includes(p.t):c==='info'?['info','info2','ticket','tofc'].includes(p.t):c==='atm'?['atm','locker'].includes(p.t):c==='etc'?['aed','baby','bus','rest'].includes(p.t):p.t===c;
+const plab=p=>p.t==='exit'?'출구 '+p.n:p.t==='gate'?p.n:p.t==='shop'?p.n:['tofc','info2','bus'].includes(p.t)?PT[p.t]+' '+p.n:['tmach','atm','locker','aed','baby','rest','wc2'].includes(p.t)?PT[p.t]+(p.t==='wc2'&&/多目的/.test(p.n)?' (다목적)':''):PT[p.t]+(p.n&&!/^(男|女|多目的)/.test(p.n)?' '+p.n:'');
 function dijkF(s){const D=new Float64Array(NN).fill(Infinity),H=[[0,s]];D[s]=0;while(H.length){let bi=0;for(let k=1;k<H.length;k++)if(H[k][0]<H[bi][0])bi=k;const [d,i]=H[bi];H[bi]=H[H.length-1];H.pop();if(d>D[i])continue;for(const e of ADJ[i]){const nd=d+e.d;if(nd<D[e.j]){D[e.j]=nd;H.push([nd,e.j])}}}return D}
 let RT=null,RB=null,RN=0;st.follow=false;st.dcat='exit';
 function destList(){const D=dijkF(st.cur),q=$('dq').value.trim().toLowerCase();let L=POI.filter(p=>isFinite(D[p.i])&&(q?(plab(p)+' '+p.lv).toLowerCase().includes(q):inCat(p,st.dcat)));L.sort((a,b)=>D[a.i]-D[b.i]);
