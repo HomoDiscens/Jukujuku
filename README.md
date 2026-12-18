@@ -23,5 +23,7 @@ GitHub Pages(Settings → Pages → Branch `main`, 폴더 `/docs`)를 켜면 두
 出典：国土交通省 高精度測位社会プロジェクト「新宿駅周辺屋内地図データ」（2020年度、https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2）を加工して作成。
 가게 이름·표 발매기·ATM·코인로커·AED 등: 東京都都市整備局「新宿駅周辺の施設情報及び施設から目的地への移動ルート情報」（令和5年2月改訂、CC BY 4.0、https://catalog.data.metro.tokyo.lg.jp/dataset/t000008d0000000037）を加工して作成。자료 자체에 '조사 당시 정보라 현재 가게와 다를 수 있다'는 단서가 있어요.
 
+개찰기 3D 모델: 사용자가 Meshy AI로 만든 모델을 줄여서 사용 (`builder/gate_from_glb.py`).
+
 이 저장소의 화면과 자료는 위 자료를 가공한 것이며, 국토교통성이 만든 것이 아닙니다.
 층 높이·천장 높이·겉벽 높이는 추정값이에요(계산 방법은 NOTES.md).
