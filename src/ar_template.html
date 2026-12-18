@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>신주쿠역 AR 길안내 MVP</title>
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0;height:100%;overflow:hidden;background:#101317;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none}
+#v,#c{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}#c{touch-action:none}
+.pane{position:fixed;inset:0;overflow:auto;background:#101317;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);box-sizing:border-box;z-index:5}
+h1{font-size:22px;margin:4px 0 6px}p.s{margin:0 0 12px;color:#b9c1ca;font-size:14px;line-height:1.5}
+label.t{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text]{width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid #3a424c;background:#1b2026;color:#fff}
+.list{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:30vh;overflow:auto}
+.list button,.chip{border:0;border-radius:10px;background:#232a32;color:#fff;text-align:left;padding:11px 12px;font-size:15px;min-height:44px}
+.list button.on{background:#1d74e8}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chip{min-height:40px;padding:8px 12px;border-radius:16px}.chip.on{background:#fff;color:#111}
+.go{width:100%;margin-top:16px;border:0;border-radius:14px;min-height:52px;font-size:17px;font-weight:800;background:#1d74e8;color:#fff}
+.go:disabled{background:#3a424c;color:#9aa3ad}
+.row{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:#d6dce2}
+#hud{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:3;background:rgba(16,19,23,.78);border-radius:16px;padding:10px 12px;display:none}
+#ins{font-size:18px;font-weight:800;line-height:1.3}#sub{font-size:13px;color:#c9d0d6;margin-top:3px}
+#ctl{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:3;display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#ctl button{border:0;border-radius:12px;min-height:44px;padding:0 12px;background:rgba(16,19,23,.82);color:#fff;font-weight:700;font-size:14px}
+#ctl button.y{background:#ffd400;color:#111}
+#mm{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);width:120px;height:120px;border-radius:12px;border:2px solid #fff;z-index:3;display:none;background:#e6e8eb}
+#note{font-size:12px;color:#9aa3ad;margin-top:14px;line-height:1.5}
+#cred{font-size:11px;color:#8b949e;margin-top:10px}
+</style></head><body>
+<video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>
+<div id="hud"><div id="ins">경로 준비 중</div><div id="sub"></div></div>
+<canvas id="mm"></canvas>
+<div id="ctl"><button id="bcal">방향 맞추기</button><button id="bback">◀ 5m</button><button id="bfwd">5m ▶</button><button id="bwalk">걷기</button><button id="bnext" class="y" style="display:none">도착했어요</button><button id="bend">끝내기</button></div>
+<div class="pane" id="setup">
+<h1>신주쿠역 AR 길안내 (MVP)</h1>
+<p class="s">카메라 화면 위에 바닥 화살표로 길을 보여줘요. 지하라서 GPS가 안 되므로, 출발점을 직접 고르고 걸음 수와 나침반으로 위치를 따라가요.</p>
+<label class="t">1. 지금 있는 곳</label>
+<input type="text" id="qs" placeholder="출구·개찰구 이름 또는 로드뷰 지점 번호(예: B1-1235)">
+<div class="chips" id="cs"></div><div class="list" id="ls"></div>
+<label class="t">2. 갈 곳</label>
+<input type="text" id="qd" placeholder="이름 검색 (예: A14, 西改札, 화장실)">
+<div class="chips" id="cd"></div><div class="list" id="ld"></div>
+<div class="row"><input type="checkbox" id="sim" style="width:22px;height:22px"><label for="sim">카메라·센서 없이 연습 (컴퓨터에서 시험용)</label></div>
+<button class="go" id="start" disabled>AR 안내 시작</button>
+<div id="note"><b>걸을 때는 화면보다 주변을 먼저 보세요.</b> 계단·에스컬레이터 위와 승강장에서는 화면을 보지 마세요. 지도 자료는 2020년도 것이라 지금과 다른 곳이 있을 수 있어요.<br><br>카메라와 방향 센서는 HTTPS 주소에서만 켜져요. 실내에서는 나침반이 철골 때문에 틀어질 수 있어서, 길 방향을 바라본 채 '방향 맞추기'를 누르면 맞춰져요. 계단·에스컬레이터·엘리베이터에서는 다른 층에 도착한 뒤 '도착했어요'를 눌러 주세요.</div>
+<div id="cred">出典：国土交通省 高精度測位社会プロジェクト「新宿駅周辺屋内地図データ」（https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2）を加工して作成. 이 화면은 국토교통성이 만든 것이 아닙니다.</div>
+</div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*APP*/</script>
+</body></html>

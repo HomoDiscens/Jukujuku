@@ -1,0 +1,33 @@
+# 신주쿠 로드뷰 v2 작업 메모 (압축 후 이어가기용)
+
+- v1 아티팩트: slug d4315bc3-e939-475a-98ee-c0631f4f32d7 (read=owner), 마지막 version 1797508811-863c, 파일: index.html, rv_mesh.js, rv_app.js, sjdata.json, photos.json
+- v1 코드: /home/claude/shinjuku (scene_sj.py=GeoPDF→sjdata, rv_mesh.js, rv_app.js, template.html, tools/rast.c 확인 렌더러, tools/smoke.js 가짜 브라우저 시험, tools/dump.js)
+- 사용자 요청(12/17 21:15): "층 이동이 가능하게. 해당 층을 완성한 뒤에 한층씩 쌓아보자" + Shapefile/GeoPDF zip 업로드
+- Shapefile: /home/claude/sjraw/shp/*/ShinjukuTerminal/ShinjukuTerminal_{층}_{Space,Fixture,Opening,Floor,Facility,Drawing,TWSI*}, nw/Shinjuku_{node,link}
+  - 층: B3,B2,B1,0(グランドレベル 屋外),1(1階),2,2out,3,3out,4,4out
+  - 읽기: /home/claude/sjtools/shpload.py (layer(base,fl,kind), network(base)); 원점 v1과 같음 (lat0 35.69118197426726, lon0 139.70041809965548)
+  - Space category B001 가게 B002 사무 B003 공공 B005 매표소 B006 안내소 B007 남 B008 여 B010 화장실 B011 다목적 B016 수유 B018 역사무실 B019 기타 B021 계단 B022 EV B023 에스컬 B025 경사로 B029 통로 B030 데크
+  - Facility F106 개찰 이름, F108 출구 번호(A14 등), F016 건물 이름
+  - Opening name: 西改札, 東改札, 中央東改札, 中央西改札, JR中央西口, ルミネ口, 西口地下改札, 新都心口, 京王新線口, 京王百貨店口, 京王西口, 広場口, 大江戸線改札B
+  - link route_type 1 보통 4 EV 5 에스컬 6 계단; direction 2 = start→end 한쪽(에스컬); node ordinal(-1=B1, -2=B2, 0 지상, 1=1F, 2=2F, .5 = 층계참)
+  - B1↔B2 공용 연결: (-2,-1) 보통2 EV2 에스컬1 계단7. B1↔지상(0) 계단39 EV5, B1↔1 에스컬10 EV5 계단6
+  - 지상(0)은 공간이 계단머리뿐(건물 자료 없음) → CG 로드뷰 부적합. 다음 층은 B2(실내)로 결정
+- v2 계획: 지점=보행 네트워크 노드+링크 5m 분할, 층별 장면(현재 층만 그림, 층 이동은 계단 따라 움직인 뒤 페이드), 층 버튼, 실제 이름 안내판(개찰·출구번호·안내소·매표소·화장실)
+- v2 파일: /home/claude/sjtools/build2.py → /home/claude/shinjuku/out2/
+- (21:35) v2 완료 상태: /home/claude/sjtools/build2.py → out2/{lv_B1.json,lv_B2.json,net.json}; 앱 rv_mesh2.js/rv_app2.js(조각 /tmp/sj/app2_*.js) → out2/rv_mesh.js, out2/rv_app.js; 시험 tools/smoke2.js, tools/dump2.js + tools/rast
+  - B2는 통로가 B019(기타)로 되어 있어 네트워크 점이 든 B019를 통로로 처리, 네트워크 선 둘레 1.5m 바닥·천장 채움, 바탕 바닥·천장(깊이 안 씀)
+  - 내려가는 계단 구덩이 + 테두리판, 층 이동 단추(#xbtns), 층 단추(#floors), 해시 #B1-0123
+  - 다음 층 후보: 2층(남쪽 출구) 또는 지상(건물 자료 없음)
+- (21:35) 아티팩트 v2 올림: version 1797510914-0a43 (파일 7개, sjdata.json 지움)
+- (12/18 10:00) v3 작업: 7개 층(4F,3F,2F,1F(0+1),B1,B2,B3) /home/claude/sjtools/build3.py → out3/(lv_*.json 지오메트리, net.json 지점·연결 전체), rv_mesh3.js/rv_app3.js(층 지연 불러오기 RV_GET, 하늘색, 건물 겉벽 facade 12m, 출구 지붕, 바깥 보행로 띠), 시험 tools/smoke3.js, tools/dump3.js
+  - 질문 모음: 지상 건물(PLATEAU 자료?), B2·B3 개찰 운영사, 천장 높이, 바스타 4F 버스 구역 표현, 1F(지상+1층) 합친 것
+- (10:00) 아티팩트 v3 올림: version 1797555531-2d5e (파일 12개). 다음: 에스컬레이터 방향 표지, 작은 지도 보행로
+- (10:10) 길찾기(목적지 목록 poi, 파란 경로 띠, 따라가기) 추가, B2 丸ノ内線·B3 大江戸線 표시
+- (10:12) 아티팩트 v3.2 올림: version 1797555720-5b8e. 질문 정리 후 답변 예정(지상 건물 PLATEAU 53394525/26/35/36, 1F 합침, 높이 추정, 큰 기타 공간, 다음 단계)
+- (12/18 15:40) 사용자 지시: 1)PLATEAU 큰 파일 vs 로드뷰 비교 보고 2)1F 합침 유지 3)높이 조사·반영 4)큰 기타 공간은 근거 있는 방식으로 5)사진 용량·작업량 분석, 로드뷰 앱과 비교, AR 길안내 MVP
+  - 조사 결과: PLATEAU 2025 新宿区 bldg 4개 메시 93.9/62.4/123.5/137.6MB(LOD2, API api.plateauview.mlit.go.jp/datacatalog/citygml/m:...), 스트리트뷰 타일 줌 0~5 (512~13312px), 360사진 최소 4K, 계단 단높이 16cm·디딤 30cm, 난간 85/65cm, 에스컬 30도, 지하보도 내공고 2.5m, 東西自由通路 폭25m 길이100m, 西改札 18대·東改札 8대, 미라이나타워 170m 32층, IMDF nonpublic/opentobelow
+  - 층 높이(계단·에스컬 링크 수평길이×기울기): 1F 0, 2F +7.0, 3F +14.2, 4F +21.0, B1 -5.0, B2 -9.5, B3 -20.0; 천장 B1 3.2, B2/B3 3.0, 1F 4.0, 2F/3F 4.5, 4F 5.0
+  - 노드 6195개, 보행선 28.65km
+- (16:01) 아티팩트 v3.3 업데이트: version 1797577298-9b7e (seq 6). 층 높이(el)·천장(hc) 반영, 계단 16/30·에스컬 30°·손잡이 85/65, 큰 B019 공간 open2(4F road, B1 void), 겉벽 20m, 안내 패널 문구 갱신
+- AR MVP: /home/claude/shinjuku/ar_app.js + ar_template.html → out3/ar.html (약 290KB, net.json 내장). tools/ar_test.js(30개 경로 도착 확인), tools/ar_shot.py(크롬 스크린샷)
+- (16:05) v3.4 업데이트: version 1797577495-5923 (seq 7). photos.json id 정규식 1F~4F 허용, 안내 패널에 위치 기반 사진 연결·2020년도 표기. AR 파일 shinjuku_ar_mvp.html (안전 문구 추가). 사진 추정: 5m 간격 6195장 → 원본 126GB, 8K 41.6GB, 4K 10.4GB, 2K 1.9GB; 자유통로 45지점 4K 76MB

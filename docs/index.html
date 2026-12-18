@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>신주쿠역 로드뷰</title>
+<meta name="claude:search" content="신주쿠역 지하 3층부터 4층(바스타 신주쿠)까지 7개 층을 공개 실내지도와 보행 네트워크 자료로 만든 3D 로드뷰예요. 드래그로 둘러보고 바닥 화살표를 눌러 약 5m 간격의 지점 사이를 걸으며, 계단·에스컬레이터·엘리베이터나 층 단추로 다른 층으로 이동해요. 개찰구 이름, 출구 번호, 매표소·안내소·화장실 표시와 일본 역 스타일의 매달린 안내판이 사람 눈높이로 보여요. 실내 스트리트뷰, 역 길찾기 화면, 네이버 로드뷰와 비슷한 화면이에요.">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0;height:100%;overflow:hidden;background:#c9cdd2;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;align-items:center;gap:10px;background:rgba(18,22,27,.74);color:#fff;border-radius:14px;padding:8px 10px 8px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+#top .z{flex:1;min-width:0}#zko{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#zjp{font-size:12px;opacity:.72;margin-top:1px}
+#nid{font:600 11px ui-monospace,Menlo,monospace;opacity:.8;background:rgba(255,255,255,.12);padding:3px 7px;border-radius:8px}
+#rbtn{pointer-events:auto;height:40px;border-radius:20px;border:0;padding:0 14px;background:#1d74e8;color:#fff;font-weight:700;font-size:14px}
+#dest{display:none;position:fixed;inset:0;background:rgba(10,12,15,.55);align-items:flex-end;justify-content:center;z-index:9}
+#dest .card{background:#fff;color:#1b1f24;border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:78vh;display:flex;flex-direction:column;padding:14px 14px calc(env(safe-area-inset-bottom) + 10px);box-sizing:border-box}
+#dq{font-size:16px;padding:10px 12px;border:1px solid #c9ced6;border-radius:12px;margin:8px 0}
+#dcat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#dcat button{border:1px solid #c9ced6;background:#fff;border-radius:16px;padding:8px 12px;font-size:14px;min-height:40px}#dcat button.on{background:#1b1f24;color:#fff;border-color:#1b1f24}
+#dlist{overflow:auto;display:flex;flex-direction:column;gap:4px}#dlist button{text-align:left;border:0;background:#f3f4f6;border-radius:10px;padding:11px 12px;font-size:15px;min-height:44px}
+#dclose{margin-top:8px;border:0;border-radius:12px;padding:10px;background:#1b1f24;color:#fff;font-weight:700;font-size:15px}
+#route{display:none;position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 66px);margin-right:60px;background:#1d74e8;color:#fff;border-radius:14px;padding:6px 6px 6px 12px;align-items:center;gap:8px;z-index:3;font-size:13.5px}
+#rtext{flex:1;line-height:1.35}#route button{border:0;border-radius:10px;min-height:40px;padding:0 12px;background:#fff;color:#1d74e8;font-weight:800}#rx{background:rgba(255,255,255,.2)!important;color:#fff!important}
+#ibtn{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font:700 15px Georgia,serif}
+#mwrap{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 30px);border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.28);border:2px solid #fff;background:#e6e8eb}
+#mini{display:block}#mclose{display:none;position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(18,22,27,.75);color:#fff;font-size:17px}
+#ctl{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;gap:8px;align-items:center}
+#ctl button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(18,22,27,.74);color:#fff;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#cmpb{position:relative}#cmp{position:absolute;left:50%;top:50%;width:0;height:0;margin:-15px 0 0 0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:15px solid #ff4d4f;transform-origin:50% 15px;translate:-6px 0}
+#hd{position:absolute;left:0;right:0;bottom:-16px;font:600 10px ui-monospace,Menlo,monospace;color:#111;text-shadow:0 0 3px #fff}
+#pbtn{display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);border:0;border-radius:16px;padding:7px 14px;background:#1d74e8;color:#fff;font-weight:700}
+#cred{position:fixed;left:0;right:0;bottom:0;padding:4px 8px calc(env(safe-area-inset-bottom) + 4px);font-size:9.5px;line-height:1.3;color:rgba(20,24,28,.78);background:rgba(240,242,245,.78);text-align:center;pointer-events:none}
+#hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(18,22,27,.78);color:#fff;padding:10px 16px;border-radius:14px;font-size:13.5px;line-height:1.55;text-align:center;transition:opacity .8s;pointer-events:none;width:max-content;max-width:84vw}
+#info,#err{display:none;position:fixed;inset:0;background:rgba(10,12,15,.55);align-items:center;justify-content:center;z-index:9}
+#info .card,#err .card{background:#fff;color:#1b1f24;border-radius:16px;max-width:520px;width:calc(100% - 32px);max-height:82vh;overflow:auto;padding:18px 18px 14px;font-size:14px;line-height:1.6;box-sizing:border-box}
+#info h2{font-size:17px;margin:0 0 8px}#info h3{font-size:14px;margin:14px 0 4px}#info ul{margin:4px 0;padding-left:18px}#info .src{font-size:12px;color:#444;background:#f3f4f6;border-radius:10px;padding:8px 10px;word-break:break-all}
+#iclose{margin-top:12px;width:100%;border:0;border-radius:12px;padding:10px;background:#1b1f24;color:#fff;font-weight:700;font-size:15px}
+#ll{font:600 12px ui-monospace,Menlo,monospace}
+#floors{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 74px);display:flex;flex-direction:column;gap:6px}
+#floors button{width:48px;height:44px;border-radius:12px;border:0;background:rgba(18,22,27,.74);color:#fff;font:700 15px -apple-system,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#floors button.on{background:#1d74e8}
+#xbtns{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 170px);display:flex;flex-direction:column;gap:8px;align-items:center}
+#xbtns button{border:0;border-radius:22px;min-height:44px;padding:10px 18px;background:#ffd400;color:#1b1f24;font-weight:800;font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+#fade{position:fixed;inset:0;background:#0d0f12;opacity:0;pointer-events:none;z-index:7;display:flex;align-items:center;justify-content:center}
+#fmsg{color:#fff;font-size:15px;text-align:center;padding:0 24px}
+#floors button{height:40px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#c9cdd2;color:#1b1f24;font-size:15px;z-index:8}
+</style></head><body>
+<canvas id="gl"></canvas>
+<div id="top"><div class="z"><div id="zko">신주쿠역</div><div id="zjp">新宿駅</div></div><span id="nid"></span><button id="rbtn">길찾기</button><button id="ibtn" aria-label="정보">i</button></div>
+<button id="pbtn">3D 보기</button>
+<div id="route"><span id="rtext"></span><button id="rgo">따라가기</button><button id="rx" aria-label="길찾기 끝내기">✕</button></div>
+<div id="dest"><div class="card"><b style="font-size:17px">길찾기</b><input id="dq" placeholder="이름 검색 (예: A14, 西改札, 화장실)" aria-label="목적지 검색"><div id="dcat"></div><div id="dlist"></div><button id="dclose">닫기</button></div></div>
+<div id="floors"></div><div id="xbtns"></div><div id="fade"><div id="fmsg"></div></div>
+<div id="mwrap"><canvas id="mini"></canvas><button id="mclose" aria-label="지도 닫기">✕</button></div>
+<div id="ctl"><button id="zin" aria-label="확대">＋</button><button id="zout" aria-label="축소">－</button><button id="cmpb" aria-label="북쪽 보기"><span id="cmp"></span><span id="hd"></span></button></div>
+<div id="hint">드래그해서 둘러보기<br>바닥 화살표나 바닥을 눌러 이동<br>노란 화살표·노란 단추로 다른 층 이동<br>오른쪽 층 단추(4F~B3)로 층 바꾸기</div>
+<div id="cred">出典：国土交通省 高精度測位社会プロジェクト「新宿駅周辺屋内地図データ」（2020年度）を加工して作成</div>
+<div id="info"><div class="card">
+<h2>신주쿠역 로드뷰 · 지하 3층 ~ 4층</h2>
+<div>사람 눈높이(1.6m)에서 역 안팎을 걷는 화면이에요. 위쪽 '길찾기'로 출구·개찰구·화장실·엘리베이터를 고르면 바닥에 파란 길이 표시되고, '따라가기'로 자동으로 걸어가요. 지점은 공식 보행 네트워크 선을 따라 약 5m 간격으로 놓았고, 계단·에스컬레이터·엘리베이터로 층을 오가요. 한쪽 방향 에스컬레이터는 실제로 움직이는 방향으로만 타져요. 층 자료는 처음 갈 때 불러와요.</div>
+<h3>지금 위치</h3><div><span id="ll"></span> · 방향 <span id="hd2"></span></div>
+<h3>자료에서 그대로 온 것 (2020년도 조사 자료)</h3>
+<ul><li>통로·가게·기둥·계단·에스컬레이터·엘리베이터 위치와 모양, 매표소·안내소·화장실 구분</li>
+<li>개찰구 이름(西改札 등), 출구 번호(A14 등), 층 사이 연결과 에스컬레이터 방향</li></ul>
+<h3>추정인 것 / 아직 없는 것</h3>
+<ul><li>층 높이는 계단·에스컬레이터 연결 길이에 표준 기울기(계단 단 높이 16cm·디딤 30cm, 에스컬레이터 30°)를 곱해 추정했어요: 2F +7m, 3F +14m, 4F +21m, B1 −5m, B2 −9.5m, B3 −20m. 손잡이는 85cm·65cm 두 단이에요.</li>
+<li>천장 높이(지하 3.0~3.2m, 지상 4~5m), 가게 겉모습과 색, 건물 겉벽 높이(20m)는 추정이에요. 가게 이름은 자료에 없어요.</li>
+<li>아주 넓은 '기타' 공간은 막힌 방 대신 열린 공간으로 그렸어요: 4층 버스 승강장은 도로 바닥과 난간, 지하 1층 서쪽 출구 광장의 둥근 곳은 위로 뚫린 구멍(하늘)이에요.</li>
+<li>지상(1F)은 자료에 건물 모양이 없어 보행로·출구 지붕·일부 건물만 있어요.</li>
+<li>개찰 안쪽(승강장 쪽)은 공개 자료에 없어 바닥만 보여요.</li>
+<li>안내판 화살표는 보행 네트워크에서 가장 가까운 출구·개찰구·다른 층 방향을 계산한 거예요.</li></ul>
+<h3>나중에 실제 사진으로 바꾸기</h3>
+<div>360° 사진(가로:세로 2:1)을 <code>photos.json</code>에 위도·경도·층·촬영 방향과 함께 적으면, 3m 안의 가장 가까운 지점이 3D 대신 사진으로 보여요. 지점 번호(예: B1-0123)는 지도를 다시 만들면 바뀔 수 있어서, 사진은 번호보다 위치로 묶는 게 안전해요. 링크 끝의 #번호를 공유하면 같은 자리에서 열려요.</div>
+<h3>자료 출처</h3>
+<div class="src">出典：国土交通省 高精度測位社会プロジェクト<br>「新宿駅周辺屋内地図データ」（国土交通省）（https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2）を加工して作成<br>이 화면은 위 자료를 가공해 만든 것이며, 국토교통성이 만든 것이 아닙니다.</div>
+<button id="iclose">닫기</button></div></div>
+<div id="err"><div class="card"><b>3D 화면을 켤 수 없어요</b><br>이 기기나 브라우저에서 WebGL을 쓸 수 없어요. 다른 브라우저로 열어 보세요.</div></div>
+<div id="load">신주쿠역 로드뷰를 불러오는 중…</div>
+<script>
+{const msg=s=>{const e=document.getElementById('load');if(e)e.textContent=s};
+ const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.body.appendChild(s)});
+ const get=async(url,show,cb)=>{const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!r.body.getReader)return r.text();
+  const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(show)msg('지도 자료 받는 중… '+Math.round(n/1024)+' KB');if(cb)cb(n)}
+  const all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return new TextDecoder().decode(all)};
+ window.RV_GET=(u,cb)=>get(u,false,cb);
+ load('rv_mesh.js').then(()=>get('net.json',true)).then(async t=>{window.SJNET=JSON.parse(t);try{window.RV_PHOTOS=JSON.parse(await get('photos.json',false))}catch(e){}
+   msg('3D 장면 만드는 중…');await new Promise(r=>setTimeout(r,30));await load('rv_app.js');const e=document.getElementById('load');if(e)e.remove()})
+  .catch(e=>msg('불러오지 못했어요 ('+e.message+'). 새로고침해 주세요.'))}
+</script>
+</body></html>

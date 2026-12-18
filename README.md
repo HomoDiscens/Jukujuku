@@ -1,0 +1,24 @@
+# Jukujuku — 신주쿠역 로드뷰 · AR 길안내
+
+신주쿠역 실내(지하 3층 ~ 4층)를 사람 눈높이로 걷는 3D 로드뷰와, 휴대폰 카메라 위에 길을 그려 주는 AR 길안내 MVP예요.
+
+- `docs/index.html` — 3D 로드뷰 (WebGL)
+- `docs/ar.html` — AR 길안내 MVP (카메라·방향 센서는 HTTPS에서만 동작, 컴퓨터에서는 '연습 모드')
+
+GitHub Pages(Settings → Pages → Branch `main`, 폴더 `/docs`)를 켜면 두 페이지가 HTTPS 주소로 열려요.
+
+## 폴더
+- `builder/` — 국토교통성 Shapefile을 층별 JSON(`lv_*.json`, `net.json`)으로 바꾸는 Python 코드 (`build3.py`)
+- `src/` — 로드뷰(`rv_mesh.js`, `rv_app.js`)와 AR(`ar_app.js`, `ar_template.html`) 원본
+- `tools/` — 시험 도구 (`smoke3.js` 로드뷰 논리, `ar_test.js` AR 경로 30개 도착 시험, `rast.c` 오프라인 렌더러)
+- `NOTES.md` — 작업 기록
+
+## 다시 만들기
+1. 원자료 Shapefile을 받아 풀기: https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2
+2. `python3 -I builder/build3.py <shp 폴더> docs`
+3. `cp src/rv_mesh.js src/rv_app.js docs/` 후, AR은 `src/ar_template.html`에 `docs/net.json`과 `src/ar_app.js`를 끼워 `docs/ar.html` 생성
+
+## 자료 출처
+出典：国土交通省 高精度測位社会プロジェクト「新宿駅周辺屋内地図データ」（2020年度、https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2）を加工して作成。
+이 저장소의 화면과 자료는 위 자료를 가공한 것이며, 국토교통성이 만든 것이 아닙니다.
+층 높이·천장 높이·겉벽 높이는 추정값이에요(계산 방법은 NOTES.md).
