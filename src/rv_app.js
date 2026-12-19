@@ -186,7 +186,7 @@ const loading={};
 function loadLevel(k){if(loading[k])return loading[k];return loading[k]=window.RV_GET('lv_'+k+'.json',n=>{$('fmsg').textContent=LVM[LI[k]].ko+' 불러오는 중… '+Math.round(n/1024)+' KB'}).then(t=>{LVD[k]=RM.assemble(JSON.parse(t));gpuLevel(k)}).catch(e=>{delete loading[k];throw e})}
 function withLevel(i,cb){const k=LEV[NL[i]];if(LVD[k]&&LS[k]&&LS[k].VB){cb();return}fadeTo(1,0);$('fmsg').textContent=LVM[LI[k]].ko+' 불러오는 중…';
  loadLevel(k).then(()=>{$('fmsg').textContent='';cb();fadeTo(0,350)}).catch(e=>{$('fmsg').textContent='불러오지 못했어요 ('+e.message+')';setTimeout(()=>{fadeTo(0,350);$('fmsg').textContent=''},1800)})}
-function setNode(i){try{if(big){big=false;sizeMini();$('mclose').style.display='none'}}catch(e){}   // 어떤 방법으로든 이동하면 펼친 미니맵을 원래 크기로
+function setNode(i){try{if(big||mzoom!==1)miniReset()}catch(e){}   // 어떤 방법으로든 이동하면 펼친 미니맵을 원래 크기로
  const lv=NL[i];if(lv!==st.lv||!LS[LEV[lv]]||!LS[LEV[lv]].VB){gpuLevel(LEV[lv]);if(lv!==st.lv){st.lv=lv;planFor(lv)}}
  st.cur=i;st.px=N[i][0];st.pz=N[i][1];st.py=EYE;st.dirty=true;st.photo=null;
  const ph=PHOTO[i];if(ph){if(ptex[ph.url])st.photo={t:ptex[ph.url],h:ph.head};else{const im=new Image();im.onload=()=>{ptex[ph.url]=tex(im,false);if(st.cur===i){st.photo={t:ptex[ph.url],h:ph.head};st.dirty=true}};im.src=ph.url}}
@@ -324,17 +324,25 @@ function planFor(li){if(PLAN[li])return PLAN[li];if(!LVD[LEV[li]])return null;co
  c.fillStyle='rgba(29,116,232,.3)';for(let i=0;i<NN;i++){if(NL[i]!==li)continue;const q=T(N[i][0],N[i][1]);c.fillRect(q[0]-1.2,q[1]-1.2,2.4,2.4)}
  c.fillStyle='#e0a800';for(const x of CROSS)for(const p of [x.a,x.b])if(NL[p]===li){const q=T(N[p][0],N[p][1]);c.beginPath();c.arc(q[0],q[1],4,0,7);c.fill()}
  PLAN[li]={cv:cvp,box:S.box};return PLAN[li]}
-let big=false,mW=132,mH=132;
+let big=false,mW=132,mH=132,mzoom=1,mpx=0,mpz=0,mdrag=null,mmoved=false;const mptr=new Map();
 function sizeMini(){mW=big?Math.min(W-20,560):132;mH=big?Math.min(H*0.62,460):132;mc.style.width=mW+'px';mc.style.height=mH+'px';mc.width=Math.round(mW*DPR);mc.height=Math.round(mH*DPR);drawMini()}
-function mview(){const b=(LVD[LEV[st.lv]]||{box:[-100,-100,100,100]}).box,s=big?Math.min(mW/(b[2]-b[0]),mH/(b[3]-b[1]))*0.98:1.25;return {s,cx:big?(b[0]+b[2])/2:st.px,cz:big?(b[1]+b[3])/2:st.pz,b}}
+function mview(){const b=(LVD[LEV[st.lv]]||{box:[-100,-100,100,100]}).box,s=big?Math.min(mW/(b[2]-b[0]),mH/(b[3]-b[1]))*0.98*mzoom:1.25;return {s,cx:big?(b[0]+b[2])/2+mpx:st.px,cz:big?(b[1]+b[3])/2+mpz:st.pz,b}}
+function miniReset(){big=false;mzoom=1;mpx=0;mpz=0;mptr.clear();mdrag=null;sizeMini();$('mclose').style.display='none'}
 function drawMini(){const P=PLAN[st.lv];if(!P)return;const v=mview();mx.setTransform(DPR,0,0,DPR,0,0);mx.fillStyle='#e6e8eb';mx.fillRect(0,0,mW,mH);
  mx.save();mx.translate(mW/2,mH/2);mx.scale(v.s/PPM,v.s/PPM);mx.translate(-(v.cx-v.b[0])*PPM,-(v.cz-v.b[1])*PPM);mx.drawImage(P.cv,0,0);mx.restore();
  const px=mW/2+(st.px-v.cx)*v.s,pz=mH/2+(st.pz-v.cz)*v.s,hf=st.hfov/2;mx.fillStyle='rgba(29,116,232,.25)';mx.beginPath();mx.moveTo(px,pz);mx.arc(px,pz,big?30:26,st.yaw-Math.PI/2-hf,st.yaw-Math.PI/2+hf);mx.closePath();mx.fill();
  mx.fillStyle='#1d74e8';mx.strokeStyle='#fff';mx.lineWidth=2;mx.beginPath();mx.arc(px,pz,5.5,0,7);mx.fill();mx.stroke();
  mx.fillStyle='rgba(18,22,27,.75)';mx.fillRect(4,4,30,18);mx.fillStyle='#fff';mx.font='700 12px '+sans;mx.textAlign='center';mx.textBaseline='middle';mx.fillText(LEV[st.lv],19,13)}
-mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!big){big=true;sizeMini();$('mclose').style.display='block';return}
- const v=mview(),wx=v.cx+(x-mW/2)/v.s,wz=v.cz+(y-mH/2)/v.s,[k,d]=nearest(wx,wz,st.lv);if(k>=0&&d<15&&!st.anim){big=false;sizeMini();$('mclose').style.display='none';jump(k)}});
-$('mclose').addEventListener('click',()=>{big=false;sizeMini();$('mclose').style.display='none'});
+// 펼친 미니맵 안에서: 두 손가락으로 확대, 한 손가락으로 끌어 옮기기 (브라우저 화면 확대 대신)
+mc.addEventListener('pointerdown',e=>{if(!big)return;mc.setPointerCapture(e.pointerId);mptr.set(e.pointerId,[e.clientX,e.clientY]);if(mptr.size===1){mdrag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};mmoved=false}else if(mptr.size===2){const p=[...mptr.values()];mdrag={pd:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),z:mzoom};mmoved=true}});
+mc.addEventListener('pointermove',e=>{if(!big||!mptr.has(e.pointerId)||!mdrag)return;mptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(mptr.size===2&&mdrag.pd){const p=[...mptr.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);mzoom=Math.max(1,Math.min(8,mdrag.z*d/Math.max(20,mdrag.pd)));drawMini();return}
+ if(mptr.size===1&&mdrag.x!==undefined){const dx=e.clientX-mdrag.x,dy=e.clientY-mdrag.y;mdrag.x=e.clientX;mdrag.y=e.clientY;if(Math.hypot(e.clientX-mdrag.x0,e.clientY-mdrag.y0)>8)mmoved=true;if(mmoved){const v=mview();mpx-=dx/v.s;mpz-=dy/v.s;drawMini()}}});
+const mup=e=>{mptr.delete(e.pointerId);if(mptr.size===0)mdrag=null};mc.addEventListener('pointerup',mup);mc.addEventListener('pointercancel',mup);
+mc.addEventListener('wheel',e=>{if(!big)return;e.preventDefault();mzoom=Math.max(1,Math.min(8,mzoom*Math.exp(-e.deltaY*0.0015)));drawMini()},{passive:false});
+mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(mmoved){mmoved=false;return}if(!big){big=true;mzoom=1;mpx=0;mpz=0;sizeMini();$('mclose').style.display='block';return}
+ const v=mview(),wx=v.cx+(x-mW/2)/v.s,wz=v.cz+(y-mH/2)/v.s,[k,d]=nearest(wx,wz,st.lv);if(k>=0&&d<15/Math.sqrt(mzoom)+3&&!st.anim){miniReset();jump(k)}});
+$('mclose').addEventListener('click',()=>miniReset());
 $('cmpb').addEventListener('click',()=>{st.yaw=0;st.dirty=true});
 $('zin').addEventListener('click',()=>{st.hfov=Math.max(0.45,st.hfov/1.25);st.dirty=true});
 $('zout').addEventListener('click',()=>{st.hfov=Math.min(1.75,st.hfov*1.25);st.dirty=true});

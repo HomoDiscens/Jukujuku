@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>신주쿠역 로드뷰</title>
 <meta name="claude:search" content="신주쿠역 지하 3층부터 4층(바스타 신주쿠)까지 7개 층을 공개 실내지도와 보행 네트워크 자료로 만든 3D 로드뷰예요. 드래그로 둘러보고 바닥 화살표를 눌러 약 5m 간격의 지점 사이를 걸으며, 계단·에스컬레이터·엘리베이터나 층 단추로 다른 층으로 이동해요. 개찰구 이름, 출구 번호, 매표소·안내소·화장실 표시와 일본 역 스타일의 매달린 안내판이 사람 눈높이로 보여요. 실내 스트리트뷰, 역 길찾기 화면, 네이버 로드뷰와 비슷한 화면이에요.">
 <style>
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-html,body{margin:0;height:100%;overflow:hidden;background:#c9cdd2;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:manipulation;margin:0;height:100%;overflow:hidden;background:#c9cdd2;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;align-items:center;gap:10px;background:rgba(18,22,27,.74);color:#fff;border-radius:14px;padding:8px 10px 8px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
 #top .z{flex:1;min-width:0}#zko{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#zjp{font-size:12px;opacity:.72;margin-top:1px}
@@ -20,8 +20,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#c9cdd2;font-family:-a
 #route{display:none;position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 66px);margin-right:60px;background:#1d74e8;color:#fff;border-radius:14px;padding:6px 6px 6px 12px;align-items:center;gap:8px;z-index:3;font-size:13.5px}
 #rtext{flex:1;line-height:1.35}#route button{border:0;border-radius:10px;min-height:40px;padding:0 12px;background:#fff;color:#1d74e8;font-weight:800}#rx{background:rgba(255,255,255,.2)!important;color:#fff!important}
 #ibtn{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font:700 15px Georgia,serif}
-#mwrap{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 30px);border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.28);border:2px solid #fff;background:#e6e8eb}
-#mini{display:block}#mclose{display:none;position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(18,22,27,.75);color:#fff;font-size:17px}
+#mwrap{touch-action:none;position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 30px);border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.28);border:2px solid #fff;background:#e6e8eb}
+#mini{display:block;touch-action:none}#mclose{display:none;position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(18,22,27,.75);color:#fff;font-size:17px}
 #ctl{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;gap:8px;align-items:center}
 #ctl button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(18,22,27,.74);color:#fff;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #cmpb{position:relative}#cmp{position:absolute;left:50%;top:50%;width:0;height:0;margin:-15px 0 0 0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:15px solid #ff4d4f;transform-origin:50% 15px;translate:-6px 0}
@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#c9cdd2;font-family:-a
 <div id="err"><div class="card"><b>3D 화면을 켤 수 없어요</b><br>이 기기나 브라우저에서 WebGL을 쓸 수 없어요. 다른 브라우저로 열어 보세요.</div></div>
 <div id="load">신주쿠역 로드뷰를 불러오는 중…</div>
 <script>
-{const V='?v=20261219c';const msg=s=>{const e=document.getElementById('load');if(e)e.textContent=s};
+{const V='?v=20261219d';const msg=s=>{const e=document.getElementById('load');if(e)e.textContent=s};
  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+V;s.onload=ok;s.onerror=()=>no(new Error(src));document.body.appendChild(s)});
  // V: 새 버전을 올릴 때마다 바꿔서 휴대폰에 남은 옛 파일 대신 새 파일을 받게 함
  const get=async(url,show,cb)=>{const r=await fetch(url+V);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!r.body.getReader)return r.text();
