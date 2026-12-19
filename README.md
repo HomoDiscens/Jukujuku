@@ -17,7 +17,8 @@ GitHub Pages(Settings → Pages → Branch `main`, 폴더 `/docs`)를 켜면 두
 1. 원자료 Shapefile을 받아 풀기: https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2
 2. `python3 -I builder/build3.py <shp 폴더> docs`
 3. 가게·시설: 도쿄도 자료 zip(https://www.toshiseibi.metro.tokyo.lg.jp/kiban/shinjuku_terminal/pdf/shisetsu_root.zip)을 풀고 `python3 -I builder/facilities.py <풀린 폴더> docs`
-4. `cp src/rv_mesh.js src/rv_app.js docs/` 후, AR은 `src/ar_template.html`에 `docs/net.json`과 `src/ar_app.js`를 끼워 `docs/ar.html` 생성
+4. 한국어 이름: `python3 -I builder/apply_ko.py docs` (사전: `builder/ko_names.json`)
+5. `cp src/rv_mesh.js src/rv_app.js docs/` 후, AR은 `src/ar_template.html`에 `docs/net.json`과 `src/ar_app.js`를 끼워 `docs/ar.html` 생성
 
 ## 자료 출처
 出典：国土交通省 高精度測位社会プロジェクト「新宿駅周辺屋内地図データ」（2020年度、https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2）を加工して作成。

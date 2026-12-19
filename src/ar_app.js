@@ -17,7 +17,9 @@ for(const c of NET.cross){if(BASE[c.a[0]]===undefined||BASE[c.b[0]]===undefined)
 const ID=i=>LEV[NL[i]]+'-'+String(NLOC[i]).padStart(4,'0');
 function parseID(s){const m=/^\s*(B[1-3]|[1-4]F)\s*[-_ ]?\s*(\d{1,4})\s*$/i.exec(s||'');if(!m)return -1;const k=m[1].toUpperCase(),i=+m[2];if(BASE[k]===undefined||i>=(NET.nodes[k]||[]).length)return -1;return BASE[k]+i}
 const KO={'バスタ新宿':'바스타 신주쿠','新宿駅':'신주쿠역','ルミネエスト新宿':'루미네 에스트','ルミネ新宿':'루미네 신주쿠','小田急エース':'오다큐 에이스','京王モール':'게이오 몰','東西自由通路':'동서 자유통로','西口地下広場':'서쪽 출구 지하광장'};
-function zoneName(i){let jp=ZONE[i];const [x,z]=N[i],S=LVM[NL[i]];if(jp.startsWith('near:')){const g=jp.slice(5);return [g+' 부근',g+' 付近']}
+const KOD=Object.assign({gate:{},place:{},exit:{},fac:{},shop:{}},NET.ko||{});Object.assign(KO,KOD.place);
+const koGate=(lk,n)=>KOD.gate[lk+'|'+n]||KOD.gate[n]||n,koExit=n=>KOD.exit[n]||n;
+function zoneName(i){let jp=ZONE[i];const [x,z]=N[i],S=LVM[NL[i]];if(jp.startsWith('near:')){const g=jp.slice(5);return [koGate(LEV[NL[i]],g)+' 근처',g+' 付近']}
  if(LEV[NL[i]]==='B1'){if(x>-80&&x<40&&z>-26&&z<4)jp='東西自由通路';else if(x>-250&&x<-95&&z>-100&&z<55&&(jp===''||jp==='新宿駅'))jp='西口地下広場'}
  return jp?[KO[jp]||jp,jp]:[S.ko,S.jp]}
 function opOf(lk,n){if(lk==='B2'&&(n==='西改札'||n==='東改札'))return '丸ノ内線';if(lk==='B3')return '大江戸線';
@@ -29,7 +31,8 @@ const POI=(NET.poi||[]).map(p=>({t:p[0],n:p[1],lv:p[2],i:(BASE[p[2]]||0)+p[3]}))
 const PT={exit:'출구',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',wc2:'화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',info2:'안내소',ticket:'매표소',tofc:'매표소',tmach:'표 발매기',atm:'ATM',locker:'코인로커',aed:'AED',baby:'유모차·기저귀',bus:'버스 승강장',rest:'휴게소',shop:''};
 const PCAT=[['exit','출구'],['gate','개찰구'],['wc','화장실'],['ev','엘리베이터'],['info','안내소·매표소'],['tmach','표 발매기'],['shop','가게'],['atm','ATM·코인로커'],['etc','AED·버스·기타']];
 const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','wc2','nurse'].includes(p.t):c==='info'?['info','info2','ticket','tofc'].includes(p.t):c==='atm'?['atm','locker'].includes(p.t):c==='etc'?['aed','baby','bus','rest'].includes(p.t):p.t===c;
-const plab=p=>{if(p.t==='exit')return '출구 '+p.n;if(p.t==='gate'){const o=opOf(p.lv,p.n);return p.n+(o?' ('+o+')':'')}if(p.t==='shop')return p.n;if(['tofc','info2','bus'].includes(p.t))return PT[p.t]+' '+p.n;if(['tmach','atm','locker','aed','baby','rest','wc2'].includes(p.t))return PT[p.t]+(p.t==='wc2'&&/多目的/.test(p.n)?' (다목적)':'');return PT[p.t]+(p.n&&!/^(男|女|多目的)/.test(p.n)?' '+p.n:'')};
+const plab=p=>{if(p.t==='exit')return koExit(p.n)+(koExit(p.n)===p.n?'번 출구':'');if(p.t==='gate')return koGate(p.lv,p.n);if(p.t==='shop'){const s=KOD.shop[p.n];return s?s[0]+' · '+s[1]:p.n}
+ if(KOD.fac[p.n]&&p.t!=='ev')return KOD.fac[p.n];if(p.t==='bus')return '버스 승차장 '+p.n;return PT[p.t]+(p.n&&!/^(男|女|多目的|トイレ)/.test(p.n)&&PT[p.t]!==p.n?' '+p.n:'')};
 const lvKo=li=>LVM[li].ko;
 // ---------- 길찾기 ----------
 function dijkFrom(s){const D=new Float64Array(NN).fill(Infinity),PV=new Int32Array(NN).fill(-1),PE=new Array(NN),H=[];
@@ -147,7 +150,7 @@ const SEL={s:-1,sp:null,d:null,cs:'exit',cd:'exit',D:null};
 function btn(box,txt,on,fn){const b=document.createElement('button');b.textContent=txt;if(on)b.className='on';b.onclick=fn;box.appendChild(b)}
 function chips(box,cur,fn){box.innerHTML='';for(const [c,l] of PCAT){const b=document.createElement('button');b.className='chip'+(c===cur?' on':'');b.textContent=l;b.onclick=()=>fn(c);box.appendChild(b)}}
 const where=p=>{const l=lvKo(LI[p.lv]),z=zoneName(p.i)[0];return z===l?l:l+' · '+z};
-const match=(p,q)=>(plab(p)+' '+p.lv+' '+where(p)+' '+zoneName(p.i)[1]).toLowerCase().includes(q.toLowerCase());
+const match=(p,q)=>(plab(p)+' '+p.n+' '+p.lv+' '+where(p)+' '+zoneName(p.i)[1]).toLowerCase().includes(q.toLowerCase());
 const byLab=(a,b)=>LI[a.lv]-LI[b.lv]||plab(a).localeCompare(plab(b),'ja');
 const dist=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
 function refresh(){const qs=$('qs').value.trim(),qd=$('qd').value.trim();

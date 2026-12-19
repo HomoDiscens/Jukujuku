@@ -16,9 +16,16 @@ for(const c of NET.cross){if(BASE[c.a[0]]===undefined||BASE[c.b[0]]===undefined)
 const RADJ=Array.from({length:NN},()=>[]);for(let i=0;i<NN;i++)for(const e of ADJ[i])RADJ[e.j].push({j:i,d:e.d});
 const ID=i=>LEV[NL[i]]+'-'+String(NLOC[i]).padStart(4,'0');
 const KO={'バスタ新宿':'바스타 신주쿠','新宿駅':'신주쿠역','ルミネエスト新宿':'루미네 에스트','ルミネ新宿':'루미네 신주쿠','小田急エース':'오다큐 에이스','京王モール':'게이오 몰','東西自由通路':'동서 자유통로','西口地下広場':'서쪽 출구 지하광장'};
-function zoneName(i){const S=LVM[NL[i]],[x,z]=N[i];let jp=ZONE[i];if(jp.startsWith('near:')){const g=jp.slice(5);return [g+' 부근',g+' 付近']}
+// 지도 앱식 한국어 이름(net.json의 ko). 원래 일본어는 작은 글씨로 함께 보여서 실제 안내판과 맞춰 보기 쉽게 함
+const KOD=Object.assign({gate:{},place:{},exit:{},fac:{},shop:{}},(window.SJNET&&SJNET.ko)||{});Object.assign(KO,KOD.place);
+const koGate=(lk,n)=>KOD.gate[lk+'|'+n]||KOD.gate[n]||n,koFac=n=>KOD.fac[n]||n,koShop=n=>KOD.shop[n]||null,koExit=n=>KOD.exit[n]||n;
+function koText(s){const sh=koShop(s);if(sh)return [sh[0],s];const f=KOD.fac[s];return f?[f,s]:[s,'']}
+function zoneName(i){const S=LVM[NL[i]],[x,z]=N[i];let jp=ZONE[i];if(jp.startsWith('near:')){const g=jp.slice(5);return [koGate(LEV[NL[i]],g)+' 근처',g+' 付近']}
  if(LEV[NL[i]]==='B1'){if(x>-80&&x<40&&z>-26&&z<4)jp='東西自由通路';else if(x>-250&&x<-95&&z>-100&&z<55&&(jp===''||jp==='新宿駅'))jp='西口地下広場'}
- return jp?[KO[jp]||jp,jp]:[S.ko,S.jp]}
+ if(jp)return [KO[jp]||jp,jp];
+ const q=landmark(i);return q?[plab(q)+' 근처',(q.t==='exit'?q.n+'番出口':q.n)+' 付近']:[S.ko,S.jp]}
+const LMK=new Map();   // 이름 없는 곳은 같은 층의 가장 가까운 출구·개찰구(70m 안)를 기준으로 부름
+function landmark(i){if(LMK.has(i))return LMK.get(i);let b=null,bd=70;try{for(const p of POI){if(NL[p.i]!==NL[i]||(p.t!=='exit'&&p.t!=='gate'))continue;const d=Math.hypot(N[p.i][0]-N[i][0],N[p.i][1]-N[i][1]);if(d<bd){bd=d;b=p}}}catch(e){return null}LMK.set(i,b);return b}
 const nearest=(x,z,li)=>{let b=-1,bd=1e9;for(let i=0;i<NN;i++){if(li!==undefined&&NL[i]!==li)continue;const d=Math.hypot(N[i][0]-x,N[i][1]-z);if(d<bd){bd=d;b=i}}return [b,bd]};
 // 가까운 순 길찾기(이진 힙)
 function dijk(src){const D=new Float64Array(NN).fill(Infinity),NX=new Int32Array(NN).fill(-1),H=[];const push=(d,i)=>{H.push([d,i]);let k=H.length-1;while(k>0){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}};
@@ -45,9 +52,10 @@ function drawDir(c,items,w,h,title){c.fillStyle='#24282c';c.fillRect(0,0,w,h);c.
   if(it.type==='exit'){c.fillStyle='#ffd400';c.fillRect(tx,22,34,34);c.fillStyle='#1d1d1f';c.font='800 26px '+sans;c.textAlign='center';c.fillText('出',tx+17,40);tx+=42}
   else if(it.type==='gate'){c.fillStyle=it.color;rr(c,tx,24,12,30,3);c.fill();tx+=20}
   else{c.fillStyle='#5b6b80';rr(c,tx,22,34,34,6);c.fill();c.fillStyle='#fff';c.font='800 22px '+sans;c.textAlign='center';c.fillText(it.dn?'↓':'↑',tx+17,40);tx+=42}
-  c.textAlign='left';c.fillStyle=it.type==='exit'?'#ffd400':'#fff';fit(c,it.jp,IW-(tx-x0)-8,36,'700');c.fillText(it.jp,tx,40);
+  c.textAlign='left';c.fillStyle=it.type==='exit'?'#ffd400':'#fff';const lb=it.ko||it.jp;if(it.ko&&it.ko!==it.jp){fit(c,lb,IW-(tx-x0)-8,30,'700');c.fillText(lb,tx,34);c.fillStyle='#b9c1c9';fit(c,it.jp,IW-(tx-x0)-8,17,'500');c.fillText(it.jp,tx+1,62)}else{fit(c,lb,IW-(tx-x0)-8,36,'700');c.fillText(lb,tx,40)}
   c.font='500 19px '+sans;c.fillStyle='#c9d0d6';c.fillText(it.en,x0+60,78)})}
-function drawText(c,t,w,h){c.fillStyle='#22262b';rr(c,0,0,w,h,6);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';fit(c,t,w-20,Math.round(h*0.62),'700');c.fillText(t,w/2,h/2+1)}
+function drawText(c,t,w,h){const [ko,sub]=koText(t);c.fillStyle='#22262b';rr(c,0,0,w,h,6);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+ if(sub&&sub!==ko){fit(c,ko,w-20,40,'700');c.fillText(ko,w/2,h*0.36);c.fillStyle='#b9c1c9';fit(c,sub,w-24,22,'500');c.fillText(sub,w/2,h*0.78)}else{fit(c,ko,w-20,Math.round(h*0.62),'700');c.fillText(ko,w/2,h/2+1)}}
 function drawIcon(c,k,w,h){c.fillStyle='#ffffff';rr(c,0,0,w,h,10);c.fill();
  const one=(x,bg,kind)=>{c.fillStyle=bg;rr(c,x+4,4,h-8,h-8,8);c.fill();c.fillStyle='#fff';c.strokeStyle='#fff';c.lineCap='round';const cx=x+h/2,hd=(px,py,r)=>{c.beginPath();c.arc(px,py,r,0,7);c.fill()};
   if(kind==='m'){hd(cx,h*0.24,h*0.09);c.fillRect(cx-h*0.12,h*0.36,h*0.24,h*0.3);c.fillRect(cx-h*0.11,h*0.6,h*0.09,h*0.26);c.fillRect(cx+h*0.02,h*0.6,h*0.09,h*0.26)}
@@ -56,19 +64,19 @@ function drawIcon(c,k,w,h){c.fillStyle='#ffffff';rr(c,0,0,w,h,10);c.fill();
   else{c.font='800 '+Math.round(h*(kind.length>2?0.24:0.34))+'px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText(kind,cx,h*0.52)}};
  const lab=(x,t,bg)=>{c.fillStyle=bg;rr(c,x+4,4,w-x-8,h-8,8);c.fill();c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';fit(c,t,w-x-28,40,'700');c.fillText(t,x+16,h/2+1)};
  if(k==='wc'){one(0,'#2f6fd6','m');one(h,'#e0464a','f')}else if(k==='wcm')one(0,'#2f6fd6','m');else if(k==='wcf')one(0,'#e0464a','f');else if(k==='wcx')one(0,'#1a9e8f','x');
- else if(k==='nurse')one(0,'#e06aa0','授乳');else if(k==='ticket'){one(0,'#f08a24','券');lab(h,'きっぷうりば','#f08a24')}else if(k==='info'){one(0,'#1aa260','i');lab(h,'案内所 Info','#1aa260')}
+ else if(k==='nurse')one(0,'#e06aa0','授乳');else if(k==='ticket'){one(0,'#f08a24','券');lab(h,'매표소 きっぷ','#f08a24')}else if(k==='info'){one(0,'#1aa260','i');lab(h,'안내소 Info','#1aa260')}
  else if(k==='esc_up'||k==='esc_dn'){c.fillStyle='#1a8f4a';rr(c,0,0,w,h,10);c.fill();c.fillStyle='#fff';c.font='800 64px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText(k==='esc_up'?'↑':'↓',h/2,h/2+3);
   c.textAlign='left';fit(c,k==='esc_up'?'のぼり':'くだり',w-h-10,40,'700');c.fillText(k==='esc_up'?'のぼり':'くだり',h-4,h/2+2)}
  else if(k==='noentry'){c.fillStyle='#ffffff';rr(c,0,0,w,h,10);c.fill();c.fillStyle='#d7262e';c.beginPath();c.arc(w/2,h/2,h*0.42,0,7);c.fill();c.fillStyle='#fff';c.fillRect(w/2-h*0.28,h/2-h*0.08,h*0.56,h*0.16)}
  else if(k.startsWith('x:')){c.fillStyle='#1f2326';rr(c,0,0,w,h,8);c.fill();c.fillStyle='#ffd400';c.fillRect(10,10,h-20,h-20);c.fillStyle='#1f2326';c.font='800 '+Math.round(h*0.42)+'px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText('出',h/2,h/2+1);
   c.fillStyle='#ffd400';c.textAlign='left';fit(c,k.slice(2),w-h-14,Math.round(h*0.56),'800');c.fillText(k.slice(2),h+4,h/2+2)}
- else if(k==='tmach'){one(0,'#2f8f5b','券');lab(h,'券売機 표 발매기','#2f8f5b')}else if(k==='atm'){one(0,'#24569e','¥');lab(h,'ATM','#24569e')}else if(k==='locker'){one(0,'#6b6f76','鍵');lab(h,'コインロッカー','#6b6f76')}
+ else if(k==='tmach'){one(0,'#2f8f5b','券');lab(h,'표 발매기','#2f8f5b')}else if(k==='atm'){one(0,'#24569e','¥');lab(h,'ATM','#24569e')}else if(k==='locker'){one(0,'#6b6f76','鍵');lab(h,'코인로커','#6b6f76')}
  else if(k==='aed'){c.fillStyle='#e8262e';rr(c,0,0,w,h,10);c.fill();c.fillStyle='#fff';c.font='800 58px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText('AED',w/2,h/2+3)}
- else if(k==='baby'){one(0,'#e06aa0','赤');lab(h,'ベビー休憩','#e06aa0')}else if(k==='rest'){one(0,'#7a6a52','休');lab(h,'休憩所','#7a6a52')}
- else if(k.startsWith('b:')){c.fillStyle='#1f2326';rr(c,0,0,w,h,10);c.fill();c.fillStyle='#ffd400';c.font='800 30px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText('のりば',w/2,h*0.28);c.font='800 52px '+sans;c.fillText(k.slice(2),w/2,h*0.68)}
+ else if(k==='baby'){one(0,'#e06aa0','赤');lab(h,'유아 휴게실','#e06aa0')}else if(k==='rest'){one(0,'#7a6a52','休');lab(h,'휴게소','#7a6a52')}
+ else if(k.startsWith('b:')){c.fillStyle='#1f2326';rr(c,0,0,w,h,10);c.fill();c.fillStyle='#ffd400';c.font='800 30px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText('승차장',w/2,h*0.28);c.font='800 52px '+sans;c.fillText(k.slice(2),w/2,h*0.68)}
  else one(0,'#3b4252','EV')}
-function drawGate(c,name,op,w,h){c.fillStyle='#1d2329';c.fillRect(0,0,w,h);let tx=16;if(op.s){c.fillStyle=op.c;rr(c,14,22,Math.max(56,op.s.length*24+16),56,8);c.fill();c.fillStyle='#fff';c.font='800 24px '+sans;c.textAlign='center';c.textBaseline='middle';const bw=Math.max(56,op.s.length*24+16);c.fillText(op.s,14+bw/2,51);tx=bw+28}
- c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';fit(c,name,w-tx-10,36,'700');c.fillText(name,tx,42);c.font='500 19px '+sans;c.fillStyle='#c9d0d6';c.fillText((op.en?op.en+' ':'')+'Ticket Gate',tx+2,78)}
+function drawGate(c,name,op,w,h,lk){const ko=koGate(lk,name);c.fillStyle='#1d2329';c.fillRect(0,0,w,h);let tx=16;if(op.s){c.fillStyle=op.c;rr(c,14,22,Math.max(56,op.s.length*24+16),56,8);c.fill();c.fillStyle='#fff';c.font='800 24px '+sans;c.textAlign='center';c.textBaseline='middle';const bw=Math.max(56,op.s.length*24+16);c.fillText(op.s,14+bw/2,51);tx=bw+28}
+ c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';fit(c,ko,w-tx-10,36,'700');c.fillText(ko,tx,42);c.fillStyle='#c9d0d6';fit(c,name+'  ·  '+(op.en?op.en+' ':'')+'Ticket Gate',w-tx-12,19,'500');c.fillText(name+'  ·  '+(op.en?op.en+' ':'')+'Ticket Gate',tx+2,78)}
 // ---------- 층별 안내판 계산 ----------
 function dijkL(srcs){const D=new Float64Array(NN).fill(Infinity),NX=new Int32Array(NN).fill(-1),LB=new Int32Array(NN).fill(-1),H=[];
  const push=(d,i)=>{H.push([d,i]);let k=H.length-1;while(k>0){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}};
@@ -77,8 +85,8 @@ function dijkL(srcs){const D=new Float64Array(NN).fill(Infinity),NX=new Int32Arr
  while(H.length){const [d,i]=pop();if(d>D[i])continue;for(const e of RADJ[i]){const j=e.j,nd=d+e.d;if(nd<D[j]){D[j]=nd;NX[j]=i;LB[j]=LB[i];push(nd,j)}}}return {D,NX,LB}}
 function near(li,x,z,r){const o=[];for(let i=0;i<NN;i++)if(NL[i]===li&&Math.hypot(N[i][0]-x,N[i][1]-z)<r)o.push(i);return o}
 function levelDest(k){const li=LI[k],S=LVD[k],ex=[],gt=[],fl=[];const EXL=[],GTL=[],FLL=[];
- S.vert.forEach(v=>{if(v[7]>0&&v[10]){const en=[v[1]-v[3]*v[5]/2,v[2]-v[4]*v[5]/2];const ns=near(li,en[0],en[1],7);if(ns.length){EXL.push({jp:v[10],en:'Exit '+v[10],type:'exit'});ns.forEach(n=>ex.push([n,EXL.length-1]))}}});
- S.opens.forEach(o=>{if(!o[4])return;const ns=near(li,(o[0]+o[2])/2,(o[1]+o[3])/2,7);if(!ns.length)return;let g=GTL.findIndex(q=>q.jp===o[4]);if(g<0){const op=opOf(k,o[4]);GTL.push({jp:o[4],en:op.en||'Ticket Gate',type:'gate',color:op.c});g=GTL.length-1}ns.forEach(n=>gt.push([n,g]))});
+ S.vert.forEach(v=>{if(v[7]>0&&v[10]){const en=[v[1]-v[3]*v[5]/2,v[2]-v[4]*v[5]/2];const ns=near(li,en[0],en[1],7);if(ns.length){EXL.push({jp:v[10],ko:koExit(v[10]),en:'Exit '+v[10],type:'exit'});ns.forEach(n=>ex.push([n,EXL.length-1]))}}});
+ S.opens.forEach(o=>{if(!o[4])return;const ns=near(li,(o[0]+o[2])/2,(o[1]+o[3])/2,7);if(!ns.length)return;let g=GTL.findIndex(q=>q.jp===o[4]);if(g<0){const op=opOf(k,o[4]);GTL.push({jp:o[4],ko:koGate(k,o[4]),en:op.en||'Ticket Gate',type:'gate',color:op.c});g=GTL.length-1}ns.forEach(n=>gt.push([n,g]))});
  LEV.forEach((k2,l2)=>{if(l2===li)return;let ix=-1;for(const c of CROSS)for(const [p,q] of [[c.a,c.b],[c.b,c.a]]){if(NL[p]!==li||NL[q]!==l2)continue;if(c.one&&p!==c.a)continue;if(ix<0){FLL.push({jp:k2,en:'To '+k2,type:'floor',dn:l2>li});ix=FLL.length-1}fl.push([q,ix])}});
  return {EX:ex.length?Object.assign(dijkL(ex),{L:EXL}):null,GT:gt.length?Object.assign(dijkL(gt),{L:GTL}):null,FL:fl.length?Object.assign(dijkL(fl),{L:FLL}):null}}
 function dirTo(R,i){if(!R||!isFinite(R.D[i])||R.D[i]<6)return null;let k=i,len=0;while(R.NX[k]>=0&&len<14&&NL[R.NX[k]]===NL[i]){const n=R.NX[k];len+=Math.hypot(N[n][0]-N[k][0],N[n][1]-N[k][1]);k=n}
@@ -99,9 +107,9 @@ function buildLevel(k){if(LS[k])return LS[k];const S=LVD[k],mesh=RM.build(S),P=s
    const pw=it.length?28+it.length*IW:420,W=pw/SH*0.42,title=zoneName(s.i);const p=plate(pw,SH,c=>drawDir(c,it,pw,SH,title));
    Q.push({x:s.x+nx*0.045,z:s.z+nz*0.045,y:2.66,rx,rz,w:W,h:0.42,plate:p,box:s})}}
  const gp={};for(const o of S.opens){if(!o[4])continue;const L=Math.hypot(o[2]-o[0],o[3]-o[1]),ux=(o[2]-o[0])/L,uz=(o[3]-o[1])/L,mx=(o[0]+o[2])/2,mz=(o[1]+o[3])/2;
-  if(gp[o[4]]===undefined){const op=opOf(k,o[4]);gp[o[4]]=plate(440,SH,c=>drawGate(c,o[4],op,440,SH))}const W=Math.min(1.85,Math.max(1.1,L*0.6));
+  if(gp[o[4]]===undefined){const op=opOf(k,o[4]);gp[o[4]]=plate(440,SH,c=>drawGate(c,o[4],op,440,SH,k))}const W=Math.min(1.85,Math.max(1.1,L*0.6));
   for(const sd of [1,-1]){const nx=-uz*sd,nz=ux*sd;Q.push({x:mx+nx*0.15,z:mz+nz*0.15,y:2.72,rx:nz,rz:-nx,w:W,h:W*SH/440,plate:gp[o[4]]})}}
- const ip={};for(const s of mesh.signs){const key=s.kind==='exit'?'x:'+s.key:s.key;if(ip[key]===undefined){if(key.startsWith('t:')){const w=Math.min(560,Math.max(120,24+[...key.slice(2)].length*38));ip[key]=[plate(w,64,c=>drawText(c,key.slice(2),w,64)),w/64]}else{const w=(key==='wc'||key==='esc_up'||key==='esc_dn')?200:(key==='ticket'||key==='info'||key==='tmach'||key==='atm'||key==='locker'||key==='baby'||key==='rest')?340:key==='aed'?200:key.startsWith('b:')?200:key.startsWith('x:')?Math.max(190,100+key.length*36):100;ip[key]=[plate(w,100,c=>drawIcon(c,key,w,100)),w/100]}}
+ const ip={};for(const s of mesh.signs){const key=s.kind==='exit'?'x:'+s.key:s.key;if(ip[key]===undefined){if(key.startsWith('t:')){const [ko,sub]=koText(key.slice(2)),two=sub&&sub!==ko,w=Math.min(560,Math.max(120,24+[...ko].length*40,two?24+[...sub].length*22:0)),hh=two?92:64;ip[key]=[plate(w,hh,c=>drawText(c,key.slice(2),w,hh)),w/hh]}else{const w=(key==='wc'||key==='esc_up'||key==='esc_dn')?200:(key==='ticket'||key==='info'||key==='tmach'||key==='atm'||key==='locker'||key==='baby'||key==='rest')?340:key==='aed'?200:key.startsWith('b:')?200:key.startsWith('x:')?Math.max(190,100+key.length*36):100;ip[key]=[plate(w,100,c=>drawIcon(c,key,w,100)),w/100]}}
   const hh=s.h,ww=s.kind==='exit'?hh*ip[key][1]:s.kind==='text'?Math.min(s.w,hh*ip[key][1]):s.w;Q.push({x:s.x+s.nx*0.03,z:s.z+s.nz*0.03,y:s.y,rx:s.nz,rz:-s.nx,w:ww,h:hh,plate:ip[key][0]})}
  const SB=new RM.MB(),done=new Set();for(const q of Q){if(!q.box||done.has(q.box))continue;done.add(q.box);const s=q.box,W=Math.max(...Q.filter(o=>o.box===s).map(o=>o.w))+0.1;
   SB.box(s.x,s.z,s.tx,s.tz,W,0.08,2.42,2.9,RM.COL.dark,0);for(const sd of [-0.42,0.42])SB.box(s.x+s.tx*W*sd,s.z+s.tz*W*sd,1,0,0.03,0.03,2.9,S.hc||HC,RM.COL.metal,8)}
@@ -266,10 +274,11 @@ const POI=(NET.poi||[]).map(p=>({t:p[0],n:p[1],lv:p[2],i:(BASE[p[2]]||0)+p[3]}))
 const PT={exit:'출구',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',wc2:'화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',info2:'안내소',ticket:'매표소',tofc:'매표소',tmach:'표 발매기',atm:'ATM',locker:'코인로커',aed:'AED',baby:'유모차·기저귀',bus:'버스 승강장',rest:'휴게소',shop:''};
 const PCAT=[['exit','출구'],['gate','개찰구'],['wc','화장실'],['ev','엘리베이터'],['info','안내소·매표소'],['tmach','표 발매기'],['shop','가게'],['atm','ATM·코인로커'],['etc','AED·버스·기타']];
 const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','wc2','nurse'].includes(p.t):c==='info'?['info','info2','ticket','tofc'].includes(p.t):c==='atm'?['atm','locker'].includes(p.t):c==='etc'?['aed','baby','bus','rest'].includes(p.t):p.t===c;
-const plab=p=>p.t==='exit'?'출구 '+p.n:p.t==='gate'?p.n:p.t==='shop'?p.n:['tofc','info2','bus'].includes(p.t)?PT[p.t]+' '+p.n:['tmach','atm','locker','aed','baby','rest','wc2'].includes(p.t)?PT[p.t]+(p.t==='wc2'&&/多目的/.test(p.n)?' (다목적)':''):PT[p.t]+(p.n&&!/^(男|女|多目的)/.test(p.n)?' '+p.n:'');
+const plab=p=>{if(p.t==='exit')return koExit(p.n)+(koExit(p.n)===p.n?'번 출구':'');if(p.t==='gate')return koGate(p.lv,p.n);if(p.t==='shop'){const s=koShop(p.n);return s?s[0]+' · '+s[1]:p.n}
+ if(['tofc','info2','tmach','atm','wc2','wcm','wcf','wcx','wc'].includes(p.t)&&KOD.fac[p.n])return KOD.fac[p.n];if(p.t==='bus')return '버스 승차장 '+p.n;return PT[p.t]+(p.n&&!/^(男|女|多目的|トイレ)/.test(p.n)&&PT[p.t]!==p.n?' '+p.n:'')};
 function dijkF(s){const D=new Float64Array(NN).fill(Infinity),H=[[0,s]];D[s]=0;while(H.length){let bi=0;for(let k=1;k<H.length;k++)if(H[k][0]<H[bi][0])bi=k;const [d,i]=H[bi];H[bi]=H[H.length-1];H.pop();if(d>D[i])continue;for(const e of ADJ[i]){const nd=d+e.d;if(nd<D[e.j]){D[e.j]=nd;H.push([nd,e.j])}}}return D}
 let RT=null,RB=null,RN=0;st.follow=false;st.dcat='exit';
-function destList(){const D=dijkF(st.cur),q=$('dq').value.trim().toLowerCase();let L=POI.filter(p=>isFinite(D[p.i])&&(q?(plab(p)+' '+p.lv).toLowerCase().includes(q):inCat(p,st.dcat)));L.sort((a,b)=>D[a.i]-D[b.i]);
+function destList(){const D=dijkF(st.cur),q=$('dq').value.trim().toLowerCase();let L=POI.filter(p=>isFinite(D[p.i])&&(q?(plab(p)+' '+p.n+' '+p.lv).toLowerCase().includes(q):inCat(p,st.dcat)));L.sort((a,b)=>D[a.i]-D[b.i]);
  const box=$('dlist');box.innerHTML='';for(const p of L.slice(0,40)){const b=document.createElement('button');const m=Math.round(D[p.i]);b.textContent=plab(p)+'  ·  '+p.lv+'  ·  '+(m<1000?m+'m':(m/1000).toFixed(1)+'km');b.onclick=()=>setRoute(p);box.appendChild(b)}
  if(!L.length){const d=document.createElement('div');d.textContent='찾는 곳이 없어요';box.appendChild(d)}
  for(const c of document.querySelectorAll('#dcat button'))c.className=c.dataset.c===st.dcat&&!q?'on':''}
@@ -302,7 +311,7 @@ cv2.addEventListener('pointerup',up);cv2.addEventListener('pointercancel',up);
 cv2.addEventListener('wheel',e=>{e.preventDefault();st.hfov=Math.max(0.45,Math.min(1.75,st.hfov*Math.exp(e.deltaY*0.0012)));st.dirty=true},{passive:false});
 window.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowUp'||k==='w')step(false);else if(k==='ArrowDown'||k==='s')step(true);else if(k==='ArrowLeft'||k==='a'){st.yaw-=0.26;st.dirty=true}else if(k==='ArrowRight'||k==='d'){st.yaw+=0.26;st.dirty=true}else return;e.preventDefault()});
 // ---------- 화면 글자·층 단추 ----------
-function hud(){const z=zoneName(st.cur),S=LVM[st.lv];$('zko').textContent=z[0];$('zjp').textContent=z[1]===S.jp?S.jp:z[1]+'  ·  '+S.jp;$('nid').textContent=ID(st.cur);
+function hud(){const z=zoneName(st.cur),S=LVM[st.lv];$('zko').textContent=z[0];$('zjp').textContent=z[1]===S.jp?S.ko:S.ko+'  ·  '+z[1];$('nid').textContent=ID(st.cur);
  const lat=NET.lat0-N[st.cur][1]/110950,lon=NET.lon0+N[st.cur][0]/(111320*Math.cos(NET.lat0*Math.PI/180));$('ll').textContent=lat.toFixed(6)+', '+lon.toFixed(6);
  $('pbtn').style.display=PHOTO[st.cur]?'block':'none';for(const b of document.querySelectorAll('#floors button'))b.className=b.dataset.k===LEV[st.lv]?'on':''}
 function compass(){const deg=((st.yaw*180/Math.PI)%360+360)%360;$('cmp').style.transform='rotate('+(-deg)+'deg)';$('hd').textContent=Math.round(deg)+'°';$('hd2').textContent=Math.round(deg)+'°'}
