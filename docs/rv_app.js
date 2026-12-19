@@ -332,7 +332,7 @@ function drawMini(){const P=PLAN[st.lv];if(!P)return;const v=mview();mx.setTrans
  mx.fillStyle='#1d74e8';mx.strokeStyle='#fff';mx.lineWidth=2;mx.beginPath();mx.arc(px,pz,5.5,0,7);mx.fill();mx.stroke();
  mx.fillStyle='rgba(18,22,27,.75)';mx.fillRect(4,4,30,18);mx.fillStyle='#fff';mx.font='700 12px '+sans;mx.textAlign='center';mx.textBaseline='middle';mx.fillText(LEV[st.lv],19,13)}
 mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!big){big=true;sizeMini();$('mclose').style.display='block';return}
- const v=mview(),wx=v.cx+(x-mW/2)/v.s,wz=v.cz+(y-mH/2)/v.s,[k,d]=nearest(wx,wz,st.lv);if(k>=0&&d<15&&!st.anim){big=false;sizeMini();$('mclose').style.display='none';jump(k)}});
+ const v=mview(),wx=v.cx+(x-mW/2)/v.s,wz=v.cz+(y-mH/2)/v.s,[k,d]=nearest(wx,wz,st.lv);if(k>=0&&d<15&&!st.anim){big=false;sizeMini();$('mclose').style.display='none';st.hfov=(innerWidth>innerHeight?1.6:1.25);st.pitch=-0.22;st.dirty=true;jump(k)}});   // 미니맵으로 이동하면 확대·고개 각도를 기본으로
 $('mclose').addEventListener('click',()=>{big=false;sizeMini();$('mclose').style.display='none'});
 $('cmpb').addEventListener('click',()=>{st.yaw=0;st.dirty=true});
 $('zin').addEventListener('click',()=>{st.hfov=Math.max(0.45,st.hfov/1.25);st.dirty=true});
