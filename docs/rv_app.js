@@ -186,7 +186,8 @@ const loading={};
 function loadLevel(k){if(loading[k])return loading[k];return loading[k]=window.RV_GET('lv_'+k+'.json',n=>{$('fmsg').textContent=LVM[LI[k]].ko+' 불러오는 중… '+Math.round(n/1024)+' KB'}).then(t=>{LVD[k]=RM.assemble(JSON.parse(t));gpuLevel(k)}).catch(e=>{delete loading[k];throw e})}
 function withLevel(i,cb){const k=LEV[NL[i]];if(LVD[k]&&LS[k]&&LS[k].VB){cb();return}fadeTo(1,0);$('fmsg').textContent=LVM[LI[k]].ko+' 불러오는 중…';
  loadLevel(k).then(()=>{$('fmsg').textContent='';cb();fadeTo(0,350)}).catch(e=>{$('fmsg').textContent='불러오지 못했어요 ('+e.message+')';setTimeout(()=>{fadeTo(0,350);$('fmsg').textContent=''},1800)})}
-function setNode(i){const lv=NL[i];if(lv!==st.lv||!LS[LEV[lv]]||!LS[LEV[lv]].VB){gpuLevel(LEV[lv]);if(lv!==st.lv){st.lv=lv;planFor(lv)}}
+function setNode(i){try{if(big){big=false;sizeMini();$('mclose').style.display='none'}}catch(e){}   // 어떤 방법으로든 이동하면 펼친 미니맵을 원래 크기로
+ const lv=NL[i];if(lv!==st.lv||!LS[LEV[lv]]||!LS[LEV[lv]].VB){gpuLevel(LEV[lv]);if(lv!==st.lv){st.lv=lv;planFor(lv)}}
  st.cur=i;st.px=N[i][0];st.pz=N[i][1];st.py=EYE;st.dirty=true;st.photo=null;
  const ph=PHOTO[i];if(ph){if(ptex[ph.url])st.photo={t:ptex[ph.url],h:ph.head};else{const im=new Image();im.onload=()=>{ptex[ph.url]=tex(im,false);if(st.cur===i){st.photo={t:ptex[ph.url],h:ph.head};st.dirty=true}};im.src=ph.url}}
  hud();arrows();drawMini();routeTick();if(location.hash!=='#'+ID(i)){try{history.replaceState(null,'','#'+ID(i))}catch(e){}}}
@@ -332,7 +333,7 @@ function drawMini(){const P=PLAN[st.lv];if(!P)return;const v=mview();mx.setTrans
  mx.fillStyle='#1d74e8';mx.strokeStyle='#fff';mx.lineWidth=2;mx.beginPath();mx.arc(px,pz,5.5,0,7);mx.fill();mx.stroke();
  mx.fillStyle='rgba(18,22,27,.75)';mx.fillRect(4,4,30,18);mx.fillStyle='#fff';mx.font='700 12px '+sans;mx.textAlign='center';mx.textBaseline='middle';mx.fillText(LEV[st.lv],19,13)}
 mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!big){big=true;sizeMini();$('mclose').style.display='block';return}
- const v=mview(),wx=v.cx+(x-mW/2)/v.s,wz=v.cz+(y-mH/2)/v.s,[k,d]=nearest(wx,wz,st.lv);if(k>=0&&d<15&&!st.anim){big=false;sizeMini();$('mclose').style.display='none';st.hfov=(innerWidth>innerHeight?1.6:1.25);st.pitch=-0.22;st.dirty=true;jump(k)}});   // 미니맵으로 이동하면 확대·고개 각도를 기본으로
+ const v=mview(),wx=v.cx+(x-mW/2)/v.s,wz=v.cz+(y-mH/2)/v.s,[k,d]=nearest(wx,wz,st.lv);if(k>=0&&d<15&&!st.anim){big=false;sizeMini();$('mclose').style.display='none';jump(k)}});
 $('mclose').addEventListener('click',()=>{big=false;sizeMini();$('mclose').style.display='none'});
 $('cmpb').addEventListener('click',()=>{st.yaw=0;st.dirty=true});
 $('zin').addEventListener('click',()=>{st.hfov=Math.max(0.45,st.hfov/1.25);st.dirty=true});
