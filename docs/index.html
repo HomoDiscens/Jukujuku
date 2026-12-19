@@ -76,9 +76,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#c9cdd2;font-family:-a
 <div id="err"><div class="card"><b>3D 화면을 켤 수 없어요</b><br>이 기기나 브라우저에서 WebGL을 쓸 수 없어요. 다른 브라우저로 열어 보세요.</div></div>
 <div id="load">신주쿠역 로드뷰를 불러오는 중…</div>
 <script>
-{const msg=s=>{const e=document.getElementById('load');if(e)e.textContent=s};
- const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.body.appendChild(s)});
- const get=async(url,show,cb)=>{const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!r.body.getReader)return r.text();
+{const V='?v=20261219b';const msg=s=>{const e=document.getElementById('load');if(e)e.textContent=s};
+ const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+V;s.onload=ok;s.onerror=()=>no(new Error(src));document.body.appendChild(s)});
+ // V: 새 버전을 올릴 때마다 바꿔서 휴대폰에 남은 옛 파일 대신 새 파일을 받게 함
+ const get=async(url,show,cb)=>{const r=await fetch(url+V);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!r.body.getReader)return r.text();
   const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(show)msg('지도 자료 받는 중… '+Math.round(n/1024)+' KB');if(cb)cb(n)}
   const all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return new TextDecoder().decode(all)};
  window.RV_GET=(u,cb)=>get(u,false,cb);
