@@ -252,7 +252,8 @@ function tap(x,y){if(st.anim)return;st.follow=false;const C=cam();
  const [k,dd]=nearest(hx,hz,st.lv);if(k<0||dd>4.5)return;
  if(k===st.cur){const vx=hx-st.px,vz=hz-st.pz,vl=Math.hypot(vx,vz);if(vl<0.8)return;let b=null,bc=0.5;for(const e of ADJ[st.cur]){if(e.x)continue;const c=((N[e.j][0]-st.px)*vx+(N[e.j][1]-st.pz)*vz)/(e.d*vl);if(c>bc){bc=c;b=e.j}}if(b!==null)goPath(farPath(b));return}
  goPath(pathTo(k))}
-let POIAT=null;const STEP_D=12;   // 화살표 한 번에 가는 거리(m): 곧게 이어지는 지점은 건너뜀
+let POIAT=null;const ROT=1.5;   // 화면 끌기 회전 감도(1이면 손가락과 똑같이)
+const STEP_D=12;   // 화살표 한 번에 가는 거리(m): 곧게 이어지는 지점은 건너뜀
 function farPath(j){const p=[j];if(ADJ[st.cur].some(e=>e.j===j&&e.x))return p;let prev=st.cur,c=j,d=Math.hypot(N[j][0]-N[prev][0],N[j][1]-N[prev][1]);
  while(d<STEP_D&&p.length<12){if(POIAT&&POIAT.has(c))break;const dx=N[c][0]-N[prev][0],dz=N[c][1]-N[prev][1],dl=Math.hypot(dx,dz)||1;let b=null,bc=0.82,nw=0;
   for(const e of ADJ[c]){if(e.j===prev)continue;if(e.x){nw=9;continue}nw++;const c2=((N[e.j][0]-N[c][0])*dx+(N[e.j][1]-N[c][1])*dz)/(e.d*dl);if(c2>bc){bc=c2;b=e}}
@@ -294,7 +295,7 @@ cv2.addEventListener('pointerdown',e=>{cv2.setPointerCapture(e.pointerId);ptr.se
 cv2.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
  if(pinch&&ptr.size===2){const p=[...ptr.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);st.hfov=Math.max(0.45,Math.min(1.75,pinch.f*pinch.d/Math.max(20,d)));st.dirty=true;return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0));
- const C=cam(),k=2*C.tanX/W;st.yaw-=Math.atan(dx*k);st.pitch=Math.max(-1.35,Math.min(1.35,st.pitch+Math.atan(dy*k)));st.dirty=true});
+ const C=cam(),k=2*C.tanX/W;st.yaw-=Math.atan(dx*k)*ROT;st.pitch=Math.max(-1.35,Math.min(1.35,st.pitch+Math.atan(dy*k)*ROT));st.dirty=true});
 function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(drag&&ptr.size===0&&drag.moved<7&&performance.now()-drag.t<450){const r=cv2.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}if(ptr.size<2)pinch=null;if(ptr.size===0)drag=null}
 cv2.addEventListener('pointerup',up);cv2.addEventListener('pointercancel',up);
 cv2.addEventListener('wheel',e=>{e.preventDefault();st.hfov=Math.max(0.45,Math.min(1.75,st.hfov*Math.exp(e.deltaY*0.0012)));st.dirty=true},{passive:false});

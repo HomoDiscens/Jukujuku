@@ -137,9 +137,27 @@ function build(S){HC=S.hc||3.4;const mb=new MB(),signs=[];
    signs.push({kind:'icon',key,x:mx+nx*0.04,z:mz+nz*0.04,y:front?2.8:2.75,nx,nz,w:wide,h:0.45})}}
  for(const o of (S.tf||[])){const f=[o.fx||0,o.fz||1],rx=-f[1],rz=f[0],x=o.x,z=o.z,pole=()=>mb.box(x,z,rx,rz,0.08,0.08,0,2.45,COL.metal,8,COL.metal);
   const sg=(key,y,w,h)=>signs.push({kind:key.startsWith('t:')?'text':'icon',key,x:x+f[0]*0.36,z:z+f[1]*0.36,y,nx:f[0],nz:f[1],w,h});
-  switch(o.t){case 'tmach':mb.box(x,z,rx,rz,0.95,0.55,0,1.75,hx('#2f6b4f'),8,hx('#1d2329'));sg('tmach',2.05,1.15,0.34);break;
+  // 사진 참고 간단 모델: 앞면이 통로(f) 쪽. B(가로 중심, 가로 길이, 앞에서 깊이 d0~d1, 높이 y0~y1, 색, 재질, 윗면 색)
+  const B=(a,Lp,d0,d1,y0,y1,c,mt,tp)=>mb.box(x+rx*a-f[0]*(d0+d1)/2,z+rz*a-f[1]*(d0+d1)/2,rx,rz,Lp,d1-d0,y0,y1,c,mt===undefined?0:mt,tp||c);
+  const sgF=(key,a,d,y,w,h)=>signs.push({kind:'icon',key,x:x+rx*a-f[0]*d+f[0]*0.012,z:z+rz*a-f[1]*d+f[1]*0.012,y,nx:f[0],nz:f[1],w,h});
+  switch(o.t){case 'tmach':if(S.key==='B2'||S.key==='B3'){   // 지하철·사철형: 흰 기계 여러 대, 파란 불빛 테두리, 위에 운임표
+    B(0,3.0,0.05,0.75,0,0.9,hx('#bfb6a6'),0,hx('#d8d1c4'));B(0,3.2,0.6,0.8,0.9,2.9,hx('#e9ebec'));B(0,3.0,0.58,0.6,1.95,2.75,hx('#f7f8f8'),10);
+    for(const a of [-1.05,-0.35,0.35,1.05]){B(a,0.55,0.15,0.6,0.9,1.65,hx('#eef0f2'),8,hx('#d9dde1'));B(a,0.44,0.12,0.15,1.2,1.52,hx('#3a6fb8'),10);B(a,0.44,0.12,0.15,0.95,1.12,hx('#9aa1a8'));
+     B(a-0.29,0.03,0.12,0.5,0.95,1.62,hx('#3d6dff'),10);B(a+0.29,0.03,0.12,0.5,0.95,1.62,hx('#3d6dff'),10)}
+    sgF('tmach',0,0.57,2.15,1.6,0.47)}
+   else{   // JR 지정석·근거리 券売機: 크림색 틀, 초록 몸체, 기계 2대, 흰 간판
+    B(0,2.6,0.15,0.75,0,0.75,hx('#e8e2cf'));B(0,2.6,0.2,0.75,0.75,1.85,hx('#2f9a4a'),0,hx('#2f9a4a'));B(0,2.6,-0.05,0.2,0.72,0.9,hx('#2f9a4a'));
+    for(const a of [-0.62,0.62]){B(a,0.7,-0.14,0.2,0.3,1.0,hx('#c4c8cc'),8,hx('#aab0b6'));B(a,0.66,-0.04,0.2,1.0,1.42,hx('#5a8fd6'),10);B(a,0.7,0.2,0.24,1.44,1.62,hx('#2a3a8a'),10)}
+    B(0,2.8,0.0,0.75,1.85,2.0,hx('#d9dcd8'));B(0,2.9,-0.02,0.75,2.0,2.55,hx('#f6f6f2'));B(-1.4,0.08,-0.03,0.75,0,2.0,hx('#b8bcc0'),8);B(1.4,0.08,-0.03,0.75,0,2.0,hx('#b8bcc0'),8);
+    sgF('tmach',0,0.0,2.27,1.7,0.5)}break;
   case 'atm':mb.box(x,z,rx,rz,0.8,0.6,0,1.55,hx('#24476e'),8,hx('#1d2329'));sg('atm',1.85,1.15,0.34);break;
-  case 'locker':mb.box(x,z,rx,rz,1.8,0.5,0,1.9,hx('#b9b29c'),3,hx('#8d8778'));sg('locker',2.15,1.15,0.34);break;
+  case 'locker':{   // 코인로커: 흰 문 격자, 가운데 분홍 결제기, 끝에 파란 'コインロッカー' 기둥, 윗단 흰 띠와 LED
+   const Lk=3.2,cols=9,cw=Lk/cols,rows=[[1.52,1.98],[1.06,1.5],[0.58,1.04],[0.1,0.56]];
+   B(0,Lk,0.02,0.58,0,0.1,hx('#6b7076'));B(0,Lk,0.03,0.58,0.1,2.0,hx('#c7cacc'));B(0,Lk+0.1,-0.02,0.6,2.02,2.38,hx('#f3f4f4'));B(0,Lk,0.0,0.03,1.995,2.02,hx('#cfe8ff'),10);
+   for(let i=0;i<cols;i++){const a=-Lk/2+cw*(i+0.5);if(i===4){B(a,cw-0.03,0.0,0.04,1.52,1.98,hx('#d9478f'));B(a,cw-0.08,-0.005,0.03,1.2,1.48,hx('#2b3036'),10);B(a,cw-0.03,0.0,0.04,0.1,1.18,hx('#e9eaea'));continue}
+    for(const [y0,y1] of rows){B(a,cw-0.025,0.0,0.035,y0,y1,hx('#f1f2f2'),0,hx('#e2e4e4'));B(a+cw*0.36,0.035,-0.006,0.035,(y0+y1)/2-0.03,(y0+y1)/2+0.03,hx('#d23b3b'))}}
+   B(Lk/2+0.2,0.38,-0.04,0.6,0,2.38,hx('#f2f3f3'));B(Lk/2+0.2,0.24,-0.05,-0.035,0.35,1.95,hx('#2650a8'),10);
+   sgF('locker',0,-0.02,2.2,1.3,0.3)}break;
   case 'aed':mb.box(x,z,rx,rz,0.45,0.25,0.9,1.5,hx('#ececec'),8,hx('#ececec'));sg('aed',1.72,0.6,0.3);break;
   case 'info2':case 'tofc':mb.box(x,z,rx,rz,1.6,0.7,0,1.05,hx('#d9d4c8'),8,hx('#f2efe8'));sg(o.t==='tofc'?'ticket':'info',2.2,1.5,0.45);break;
   case 'wc2':pole();sg(/多目的|Universal/.test(o.n)?'wcx':(/女/.test(o.n)?'wcf':(/男/.test(o.n)?'wcm':'wc')),2.55,/多目的|女|男/.test(o.n)?0.48:0.9,0.45);break;
