@@ -46,12 +46,23 @@ for k in [l['key'] for l in net['levels']]:
 stat = collections.Counter(); seen = set(); wcpos = collections.defaultdict(list)
 for p in net['poi']:
     if p[0] in ('wc','wcm','wcf','wcx'): wcpos[p[2]].append(net['nodes'][p[2]][p[3]][:2])
-for f in T.load(SRC):
+def floors(L):
+    return [r['r'] for r in L if r['k'] in ('fl','fo','gf','gd')]
+FLOORS = {k: floors(L) for k, L in LV.items()}
+def onfloor(lv, x, z, m=1.0):
+    return any(r[0]-m <= x <= r[2]+m and r[1]-m <= z <= r[3]+m for r in FLOORS[lv])
+kept = collections.defaultdict(list)
+FEATS = T.load(SRC)
+FEATS.sort(key=lambda f: 1 if 'General' in f['p'].get('display_name', '') else 0)   # 이름 있는 ATM을 먼저
+for f in FEATS:
     nm, cat, hours = name_of(f); t = kind(f, nm, cat)
     if not t: continue
+    if 'B1F' in nm and f['lv'] == '1F': f['lv'] = 'B1F'    # 이름에 B1F가 붙은 점포는 지하 1층
     x, z, b = M.place(f, maxd=14 if t == 'shop' else 12)
     if not b: stat['drop_'+t] += 1; continue
     lv, ni, d = b
+    if t != 'shop' and any(q[0] == t and (q[1]-x)**2+(q[2]-z)**2 < (9 if t == 'atm' else 4) for q in kept[lv]): stat['dup_'+t] += 1; continue   # 같은 기계 중복
+    kept[lv].append((t, x, z))
     if t == 'wc2':
         if any((x-a)**2+(z-c)**2 < 100 for a, c in wcpos[lv]): continue
         nm = '多目的トイレ' if ('多目的' in nm or 'Universal' in f['p'].get('display_name', '')) else (nm or 'トイレ')
@@ -67,7 +78,11 @@ for f in T.load(SRC):
         room['n'] = nm; room['nsrc'] = 'tmg'; room['cat'] = cat
     elif room is not None and t == 'shop':
         pass
+    elif t == 'shop' and not onfloor(lv, x, z):
+        pass   # 바닥 없는 곳의 가게 간판은 그리지 않음(목록에는 남김)
     else:
+        if not onfloor(lv, x, z):   # 바닥 밖이면 가까운 보행 지점 쪽으로 붙임
+            nx0, nz0 = net['nodes'][lv][ni][:2]; x, z = nx0+(x-nx0)*0.25, nz0+(z-nz0)*0.25
         nx_, nz_ = net['nodes'][lv][ni][0]-x, net['nodes'][lv][ni][1]-z; dl = (nx_*nx_+nz_*nz_)**0.5
         fx, fz = (nx_/dl, nz_/dl) if dl > 0.3 else (0.0, 1.0)
         LV[lv].append({'k': 'tf', 't': t, 'n': nm, 'x': round(x, 2), 'z': round(z, 2), 'fx': round(fx, 3), 'fz': round(fz, 3)})

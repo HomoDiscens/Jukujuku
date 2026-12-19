@@ -8,7 +8,7 @@ BASE=sys.argv[1];OUT=sys.argv[2];os.makedirs(OUT,exist_ok=True)
 # el: 지면 기준 층 높이(m, 계단·에스컬 연결의 수평 길이 × 기울기로 추정), hc: 천장 높이(m, 추정)
 LEVELS=[dict(key='4F',files=['4','4out'],ords=[4.0],ko='4층',jp='4階',el=21.0,hc=5.0),dict(key='3F',files=['3','3out'],ords=[3.0],ko='3층',jp='3階',el=14.2,hc=4.5),
  dict(key='2F',files=['2','2out'],ords=[2.0],ko='2층',jp='2階',el=7.0,hc=4.5),dict(key='1F',files=['1','0'],ords=[1.0,0.0],ko='1층·지상',jp='1階・地上',el=0.0,hc=4.0),
- dict(key='B1',files=['B1'],ords=[-1.0],ko='지하 1층',jp='地下1階',el=-5.0,hc=3.2),dict(key='B2',files=['B2'],ords=[-2.0],ko='지하 2층',jp='地下2階',el=-9.5,hc=3.0),dict(key='B3',files=['B3'],ords=[-3.0],ko='지하 3층',jp='地下3階',el=-20.0,hc=3.0)]
+ dict(key='B1',files=['B1'],ords=[-1.0],ko='지하 1층',jp='地下1階',el=-5.0,hc=3.2),dict(key='B2',files=['B2'],ords=[-2.0],ko='지하 1층 (메트로·서브나드)',jp='地下1階（メトロ・サブナード）',el=-6.0,hc=3.0),dict(key='B3',files=['B3'],ords=[-3.0],ko='지하 (오에도선 신주쿠니시구치역)',jp='地下（大江戸線 新宿西口駅）',el=-14.0,hc=3.0)]
 EL={l['key']:l['el'] for l in LEVELS}
 O2L={o:l['key'] for l in LEVELS for o in l['ords']}
 ONLY=sys.argv[3].split(',') if len(sys.argv)>3 else None
@@ -244,9 +244,57 @@ def build(lv):
         if r['c'] in TN:p=r['p'];n_=len(p)//2;addpoi(TN[r['c']],r['n'] or '',sum(p[0::2])/n_,sum(p[1::2])/n_,25,15)
     lv['poi']=POI
     lv.update(box=box,nodes=NODES,nid=nid,zone=zone,outn=outn,links=LINKS,hasout=hasout)
+    # ---- 검수 반영(2026-12-19) ----
+    SEG=[(NODES[a][0],NODES[a][1],NODES[b][0],NODES[b][1]) for a,b in LINKS]
+    def cross_t(w,sg):  # 벽 선분 w와 보행 선분 sg가 만나면 벽 위의 위치 t(0~1)
+        x1,z1,x2,z2=w[:4];x3,z3,x4,z4=sg;d=(x2-x1)*(z4-z3)-(z2-z1)*(x4-x3)
+        if abs(d)<1e-9:return None
+        t=((x3-x1)*(z4-z3)-(z3-z1)*(x4-x3))/d;u=((x3-x1)*(z2-z1)-(z3-z1)*(x2-x1))/d
+        return t if 0<t<1 and 0<u<1 else None
+    W2=[]
+    for w in WALLS:
+        L_=math.hypot(w[2]-w[0],w[3]-w[1])
+        if L_<0.05:continue
+        if w[4] in ('gate','door','fdoor'):W2.append(w);continue
+        cuts=sorted(t for sg in SEG for t in [cross_t(w,sg)] if t is not None)
+        if not cuts:W2.append(w);continue
+        hw=0.9/L_;t0=0.0
+        for t in cuts+[None]:
+            t1=1.0 if t is None else max(t0,t-hw)
+            if (t1-t0)*L_>0.3:W2.append([R2(w[0]+(w[2]-w[0])*t0),R2(w[1]+(w[3]-w[1])*t0),R2(w[0]+(w[2]-w[0])*t1),R2(w[1]+(w[3]-w[1])*t1),w[4]])
+            if t is not None:t0=min(1.0,t+hw)
+    for q in OPN:  # 이름 붙은 개찰 개구부에 개찰 벽이 모자라면 개구부 전체에 개찰 줄
+        if not q[4] or q[4]=='バスタ新宿':continue   # 버스터미널 출입구는 개찰이 아님(검수 B10)
+        ql=math.hypot(q[2]-q[0],q[3]-q[1])
+        if ql<1.5:continue
+        def dseg(px,pz):
+            vx,vz=q[2]-q[0],q[3]-q[1];t=max(0,min(1,((px-q[0])*vx+(pz-q[1])*vz)/(ql*ql)));return math.hypot(q[0]+vx*t-px,q[1]+vz*t-pz)
+        have=sum(math.hypot(w[2]-w[0],w[3]-w[1]) for w in W2 if w[4]=='gate' and dseg((w[0]+w[2])/2,(w[1]+w[3])/2)<1.0)
+        if have<0.5*ql:
+            W2=[w for w in W2 if not (w[4]!='gate' and dseg((w[0]+w[2])/2,(w[1]+w[3])/2)<0.6)]
+            W2.append([q[0],q[1],q[2],q[3],'gate'])
+    seen=set();WALLS=[]
+    for w in W2:
+        k_=tuple(sorted([(round(w[0],1),round(w[1],1)),(round(w[2],1),round(w[3],1))]))+(w[4],)
+        if k_ in seen:continue
+        seen.add(k_);WALLS.append(w)
+    ND=np.zeros_like(MW)  # 지점 둘레 반지름 1.2m는 꼭 바닥
+    for x,z in NODES:
+        i=int((x-G.x0)/G.C);j=int((z-G.z0)/G.C)
+        for dj in range(-2,3):
+            for di in range(-2,3):
+                if di*di+dj*dj<=5 and 0<=i+di<G.NX and 0<=j+dj<G.NZ:ND[j+dj,i+di]=1
+    ND=ND&(1-PIT)&(1-MR)&(1-FLR)&(1-FO)&(1-GFL)
+    if hasout:FO=FO|(ND&(1-MIN));FLR=FLR|(ND&MIN)
+    else:FLR=FLR|ND
+    GD=None
+    if lv['key']=='1F':GD=((1-PIT)&(1-FLR)&(1-FO)&(1-GFL)&(1-MIN)).astype(np.uint8)   # 1층 바깥 지면(아스팔트)
+    ingate=[1 if at(GFL,x,z) else 0 for x,z in NODES]
+    lv['ingate']=ingate
     L=[{'k':'meta','key':lv['key'],'ko':lv['ko'],'jp':lv['jp'],'box':list(box),'lat0':LAT0,'lon0':LON0,'out':hasout,'el':lv['el'],'hc':lv['hc'],'els':EL}]
     L+=[{'k':'fl','r':r} for r in G.rects(FLR)]+[{'k':'fo','r':r} for r in G.rects(FO)]+[{'k':'gf','r':r} for r in G.rects(GFL)]+[{'k':'ce','r':r} for r in G.rects(CEI)]
     L+=[dict(k='open2',**r) for r in OPENS2]+[dict(k='room',**r) for r in ROOMS]+[dict(k='col',**c) for c in COLS]+[{'k':'wall','w':w} for w in WALLS]+[{'k':'open','o':q} for q in OPN]
+    if GD is not None:L+=[{'k':'gd','r':r} for r in G.rects(GD)]
     L+=[{'k':'vert','v':v} for v in VER]+[dict(k='fac',**f) for f in FAC]+[{'k':'path','p':p} for p in PATHS]
     J=lambda r:json.dumps(r,separators=(',',':'),ensure_ascii=False)
     open(f"{OUT}/lv_{lv['key']}.json",'w').write('[\n'+',\n'.join(J(r) for r in L)+'\n]\n')
@@ -284,6 +332,6 @@ for h,lst in land.items():
             X.append({'a':[la,LV[la]['nid'][e1]],'b':[lb,LV[lb]['nid'][e2]],'t':t,'one':not back,'p':P2(p1+p2[1:])});nl+=1
 J=lambda r:json.dumps(r,separators=(',',':'),ensure_ascii=False)
 net={'levels':[{'key':v['key'],'ko':v['ko'],'jp':v['jp'],'o':max(v['ords']),'out':v['hasout'],'el':v['el'],'hc':v['hc']} for v in LEVELS],'lat0':LAT0,'lon0':LON0,
- 'nodes':{v['key']:[[n[0],n[1],z,ou] for n,z,ou in zip(v['nodes'],v['zone'],v['outn'])] for v in LEVELS},'links':{v['key']:[list(e) for e in v['links']] for v in LEVELS},'cross':X,'poi':[p for v in LEVELS for p in v['poi']]}
+ 'nodes':{v['key']:[[n[0],n[1],z,ou,ig] for n,z,ou,ig in zip(v['nodes'],v['zone'],v['outn'],v['ingate'])] for v in LEVELS},'links':{v['key']:[list(e) for e in v['links']] for v in LEVELS},'cross':X,'poi':[p for v in LEVELS for p in v['poi']]}
 open(f'{OUT}/net.json','w').write(J(net))
 print(json.dumps(summary,ensure_ascii=False));print('cross',len(X),'via landings',nl,collections.Counter(x['t'] for x in X),collections.Counter(tuple(sorted((x['a'][0],x['b'][0]))) for x in X))

@@ -6,8 +6,8 @@ const LEV=LVM.map(l=>l.key),LI={};LEV.forEach((k,i)=>LI[k]=i);
 const SKY=[0.79,0.86,0.93];
 const plen=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s};
 // 전체 지점(층마다 이어 붙임)
-const N=[],NL=[],NLOC=[],ZONE=[],NOUT=[],BASE={};
-LEV.forEach((k,li)=>{BASE[k]=N.length;(NET.nodes[k]||[]).forEach((p,i)=>{N.push([p[0],p[1]]);NL.push(li);NLOC.push(i);ZONE.push(p[2]||'');NOUT.push(p[3]||0)})});
+const N=[],NL=[],NLOC=[],ZONE=[],NOUT=[],NIG=[],BASE={};
+LEV.forEach((k,li)=>{BASE[k]=N.length;(NET.nodes[k]||[]).forEach((p,i)=>{N.push([p[0],p[1]]);NL.push(li);NLOC.push(i);ZONE.push(p[2]||'');NOUT.push(p[3]||0);NIG.push(p[4]||0)})});
 const NN=N.length,ADJ=Array.from({length:NN},()=>[]);
 LEV.forEach(k=>{const b=BASE[k];for(const [i,j] of (NET.links[k]||[])){const a=b+i,c=b+j,d=Math.hypot(N[a][0]-N[c][0],N[a][1]-N[c][1]);ADJ[a].push({j:c,d});ADJ[c].push({j:a,d})}});
 const CROSS=[];
@@ -34,10 +34,10 @@ function dijk(src){const D=new Float64Array(NN).fill(Infinity),NX=new Int32Array
  while(H.length){const [d,i]=pop();if(d>D[i])continue;for(const e of RADJ[i]){const j=e.j,nd=d+e.d;if(nd<D[j]){D[j]=nd;NX[j]=i;push(nd,j)}}}
  return {D,NX}}
 // 운영사 (B1 개찰 이름 기준)
-function opOf(lk,n){if(lk==='B2'&&(n==='西改札'||n==='東改札'))return {s:'丸ノ内',c:'#f62e36',en:'Marunouchi Line'};if(lk==='B3')return {s:'大江戸',c:'#b6007a',en:'Oedo Line'};
- if(lk==='2F'&&['南改札','東南改札','新南口改札','甲州街道改札','ミライナタワー口改札','南札口'].includes(n))return {s:'JR',c:'#1a9a3b',en:'JR Lines'};
+function opOf(lk,n){if(lk==='2F'&&n==='中央改札')return {s:'西武',c:'#2f5fb3',en:'Seibu Line'};if(n==='南札口')return {s:'小田急',c:'#1d6fc4',en:'Odakyu Line'};if(n==='ルミネ口'||n==='広場口')return {s:'京王',c:'#c8006e',en:'Keio Line'};if(/小滝橋|ＪＲ新宿駅方面/.test(n))return {s:'大江戸',c:'#b6007a',en:'Oedo Line'};if(lk==='B2'&&(n==='西改札'||n==='東改札'))return {s:'丸ノ内',c:'#f62e36',en:'Marunouchi Line'};if(lk==='B3')return {s:'大江戸',c:'#b6007a',en:'Oedo Line'};
+ if(lk==='2F'&&['南改札','東南改札','新南口改札','甲州街道改札','ミライナタワー口改札'].includes(n))return {s:'JR',c:'#1a9a3b',en:'JR Lines'};
  if(lk==='1F'&&n==='西口地上改札')return {s:'小田急',c:'#1d6fc4',en:'Odakyu Line'};
- if(lk==='B1'){if(['西改札','東改札','中央東改札','中央西改札','JR中央西口','ルミネ口'].includes(n))return {s:'JR',c:'#1a9a3b',en:'JR Lines'};
+ if(lk==='B1'){if(['西改札','東改札','中央東改札','中央西改札','JR中央西口','ＪＲ中央西口'].includes(n))return {s:'JR',c:'#1a9a3b',en:'JR Lines'};
   if(n==='西口地下改札')return {s:'小田急',c:'#1d6fc4',en:'Odakyu Line'};if(n.startsWith('京王')||n==='新都心口')return {s:'京王',c:'#c8006e',en:'Keio Line'};if(n.startsWith('大江戸線'))return {s:'大江戸',c:'#b6007a',en:'Oedo Line'}}
  return {s:'',c:'#5b6b80',en:''}}
 // ---------- 글자판 ----------
@@ -183,7 +183,7 @@ function mul(a,b){const r=new Array(16);for(let c=0;c<4;c++)for(let i=0;i<4;i++)
 // ---------- 상태 ----------
 const st={cur:0,lv:0,px:0,pz:0,py:EYE,yaw:Math.PI/2,pitch:-0.22,hfov:(innerWidth>innerHeight?1.6:1.25),anim:null,dirty:true,photo:null,showPhoto:true,fade:0};
 const RED=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const fromHash=()=>{const m=/^#(B\d)-(\d{4})$/.exec(location.hash||'');if(!m||BASE[m[1]]===undefined)return -1;const i=BASE[m[1]]+(+m[2]);return i<NN&&NL[i]===LI[m[1]]?i:-1};
+const fromHash=()=>{const m=/^#(B\d|\dF)-(\d{4})$/.exec(location.hash||'');if(!m||BASE[m[1]]===undefined)return -1;const i=BASE[m[1]]+(+m[2]);return i<NN&&NL[i]===LI[m[1]]?i:-1};
 const PHOTO={};(function(){const P=window.RV_PHOTOS;if(!Array.isArray(P))return;for(const o of P){if(!o||!o.url)continue;let i=-1;
  if(o.id){const m=/^(B\d|\dF)-(\d{1,4})$/.exec(o.id);if(m&&BASE[m[1]]!==undefined)i=BASE[m[1]]+(+m[2])}else if(o.lat!==undefined&&o.level){const z=-(o.lat-NET.lat0)*110950,x=(o.lon-NET.lon0)*111320*Math.cos(NET.lat0*Math.PI/180),r=nearest(x,z,LI[o.level]);if(r[1]<3)i=r[0]}
  if(i>=0&&i<NN)PHOTO[i]={url:o.url,head:(o.heading||0)*Math.PI/180}}})();
@@ -271,10 +271,13 @@ function farPath(j){const p=[j];if(ADJ[st.cur].some(e=>e.j===j&&e.x))return p;le
 function step(back){const fx=Math.sin(st.yaw)*(back?-1:1),fz=-Math.cos(st.yaw)*(back?-1:1);let b=null,bc=Math.cos(0.9);for(const a of ARW){if(a.cross)continue;const c=a.dx*fx+a.dz*fz;if(c>bc){bc=c;b=a.j}}if(b!==null)goPath(farPath(b))}
 // ---------- 길찾기 ----------
 const POI=(NET.poi||[]).map(p=>({t:p[0],n:p[1],lv:p[2],i:(BASE[p[2]]||0)+p[3]})).filter(p=>BASE[p.lv]!==undefined&&p.i<NN);
-const PT={exit:'출구',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',wc2:'화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',info2:'안내소',ticket:'매표소',tofc:'매표소',tmach:'표 발매기',atm:'ATM',locker:'코인로커',aed:'AED',baby:'유모차·기저귀',bus:'버스 승강장',rest:'휴게소',shop:''};
+const PT={exit:'출구',exitx:'폐쇄된 출구',place:'장소',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',wc2:'화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',info2:'안내소',ticket:'매표소',tofc:'매표소',tmach:'표 발매기',atm:'ATM',locker:'코인로커',aed:'AED',baby:'유모차·기저귀',bus:'버스 승강장',rest:'휴게소',shop:''};
 const PCAT=[['exit','출구'],['gate','개찰구'],['wc','화장실'],['ev','엘리베이터'],['info','안내소·매표소'],['tmach','표 발매기'],['shop','가게'],['atm','ATM·코인로커'],['etc','AED·버스·기타']];
-const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','wc2','nurse'].includes(p.t):c==='info'?['info','info2','ticket','tofc'].includes(p.t):c==='atm'?['atm','locker'].includes(p.t):c==='etc'?['aed','baby','bus','rest'].includes(p.t):p.t===c;
-const plab=p=>{if(p.t==='exit')return koExit(p.n)+(koExit(p.n)===p.n?'번 출구':'');if(p.t==='gate')return koGate(p.lv,p.n);if(p.t==='shop'){const s=koShop(p.n);return s?s[0]+' · '+s[1]:p.n}
+const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','wc2','nurse'].includes(p.t):c==='info'?['info','info2','ticket','tofc'].includes(p.t):c==='atm'?['atm','locker'].includes(p.t):c==='etc'?['aed','baby','bus','rest','place','exitx'].includes(p.t):p.t===c;
+function exitLabel(p){const n=koExit(p.n),[x,z]=N[p.i],num=/^\d+$/.test(p.n);let s;
+ if(p.lv==='B2')s=num?'서브나드 '+n+'번 출구':'메트로 '+n+' 출구';else if(num&&z>240)s='도에이 '+n+'번 출구';else if(num&&x<-60&&z<240)s='서쪽 광장 '+n+'번 계단';else s=num?n+'번 출구':n+' 출구';
+ return p.t==='exitx'?s+' (폐쇄)':s}
+const plab=p=>{if(p.t==='exit'||p.t==='exitx')return exitLabel(p);if(p.t==='place')return '바스타 신주쿠 (고속버스 터미널)';if(p.t==='gate')return koGate(p.lv,p.n);if(p.t==='shop'){const s=koShop(p.n);return s?s[0]+' · '+s[1]:p.n}
  if(['tofc','info2','tmach','atm','wc2','wcm','wcf','wcx','wc'].includes(p.t)&&KOD.fac[p.n])return KOD.fac[p.n];if(p.t==='bus')return '버스 승차장 '+p.n;return PT[p.t]+(p.n&&!/^(男|女|多目的|トイレ)/.test(p.n)&&PT[p.t]!==p.n?' '+p.n:'')};
 function dijkF(s){const D=new Float64Array(NN).fill(Infinity),H=[[0,s]];D[s]=0;while(H.length){let bi=0;for(let k=1;k<H.length;k++)if(H[k][0]<H[bi][0])bi=k;const [d,i]=H[bi];H[bi]=H[H.length-1];H.pop();if(d>D[i])continue;for(const e of ADJ[i]){const nd=d+e.d;if(nd<D[e.j]){D[e.j]=nd;H.push([nd,e.j])}}}return D}
 let RT=null,RB=null,RN=0;st.follow=false;st.dcat='exit';
@@ -311,7 +314,7 @@ cv2.addEventListener('pointerup',up);cv2.addEventListener('pointercancel',up);
 cv2.addEventListener('wheel',e=>{e.preventDefault();st.hfov=Math.max(0.45,Math.min(1.75,st.hfov*Math.exp(e.deltaY*0.0012)));st.dirty=true},{passive:false});
 window.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowUp'||k==='w')step(false);else if(k==='ArrowDown'||k==='s')step(true);else if(k==='ArrowLeft'||k==='a'){st.yaw-=0.26;st.dirty=true}else if(k==='ArrowRight'||k==='d'){st.yaw+=0.26;st.dirty=true}else return;e.preventDefault()});
 // ---------- 화면 글자·층 단추 ----------
-function hud(){const z=zoneName(st.cur),S=LVM[st.lv];$('zko').textContent=z[0];$('zjp').textContent=z[1]===S.jp?S.ko:S.ko+'  ·  '+z[1];$('nid').textContent=ID(st.cur);
+function hud(){const z=zoneName(st.cur),S=LVM[st.lv];$('zko').textContent=z[0];$('zjp').textContent=(z[1]===S.jp?S.ko:S.ko+'  ·  '+z[1])+(NIG[st.cur]?'  ·  개찰구 안 (승강장은 지도에 없어요)':'');$('nid').textContent=ID(st.cur);
  const lat=NET.lat0-N[st.cur][1]/110950,lon=NET.lon0+N[st.cur][0]/(111320*Math.cos(NET.lat0*Math.PI/180));$('ll').textContent=lat.toFixed(6)+', '+lon.toFixed(6);
  $('pbtn').style.display=PHOTO[st.cur]?'block':'none';for(const b of document.querySelectorAll('#floors button'))b.className=b.dataset.k===LEV[st.lv]?'on':''}
 function compass(){const deg=((st.yaw*180/Math.PI)%360+360)%360;$('cmp').style.transform='rotate('+(-deg)+'deg)';$('hd').textContent=Math.round(deg)+'°';$('hd2').textContent=Math.round(deg)+'°'}
@@ -358,7 +361,7 @@ $('zout').addEventListener('click',()=>{st.hfov=Math.min(1.75,st.hfov*1.25);st.d
 $('ibtn').addEventListener('click',()=>{$('info').style.display='flex'});$('iclose').addEventListener('click',()=>{$('info').style.display='none'});
 $('pbtn').addEventListener('click',()=>{st.showPhoto=!st.showPhoto;$('pbtn').textContent=st.showPhoto?'3D 보기':'사진 보기';st.dirty=true});
 cv2.addEventListener('webglcontextlost',e=>{e.preventDefault();$('err').style.display='flex'});
-function boot(d){d=d||{};let k=fromHash();if(k<0&&typeof d.id==='string'){const m=/^(B\d)-(\d{4})$/.exec(d.id);if(m&&BASE[m[1]]!==undefined)k=BASE[m[1]]+(+m[2])}
+function boot(d){d=d||{};let k=fromHash();if(k<0&&typeof d.id==='string'){const m=/^(B\d|\dF)-(\d{4})$/.exec(d.id);if(m&&BASE[m[1]]!==undefined)k=BASE[m[1]]+(+m[2])}
  if(k<0||k>=NN)k=nearest(-25,-12,LI.B1!==undefined?LI.B1:0)[0];if(typeof d.yaw==='number'){st.yaw=d.yaw;st.pitch=d.pitch||st.pitch;st.hfov=d.hfov||st.hfov}
  st.lv=NL[k];resize();requestAnimationFrame(frame);withLevel(k,()=>{planFor(NL[k]);setNode(k);sizeMini()});setTimeout(()=>{const h=$('hint');if(h)h.style.opacity='0'},8000)}
 const HOT=window.claude&&window.claude.hot;if(HOT&&HOT.snapshot)HOT.snapshot(()=>({id:ID(st.cur),yaw:st.yaw,pitch:st.pitch,hfov:st.hfov}));

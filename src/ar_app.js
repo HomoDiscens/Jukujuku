@@ -30,8 +30,8 @@ function opOf(lk,n){if(lk==='B2'&&(n==='西改札'||n==='東改札'))return '丸
 const POI=(NET.poi||[]).map(p=>({t:p[0],n:p[1],lv:p[2],i:(BASE[p[2]]||0)+p[3]})).filter(p=>BASE[p.lv]!==undefined&&p.i<NN);
 const PT={exit:'출구',gate:'개찰구',wc:'화장실',wcm:'남자 화장실',wcf:'여자 화장실',wcx:'다목적 화장실',wc2:'화장실',nurse:'수유실',ev:'엘리베이터',info:'안내소',info2:'안내소',ticket:'매표소',tofc:'매표소',tmach:'표 발매기',atm:'ATM',locker:'코인로커',aed:'AED',baby:'유모차·기저귀',bus:'버스 승강장',rest:'휴게소',shop:''};
 const PCAT=[['exit','출구'],['gate','개찰구'],['wc','화장실'],['ev','엘리베이터'],['info','안내소·매표소'],['tmach','표 발매기'],['shop','가게'],['atm','ATM·코인로커'],['etc','AED·버스·기타']];
-const inCat=(p,c)=>c==='wc'?['wc','wcm','wcf','wcx','wc2','nurse'].includes(p.t):c==='info'?['info','info2','ticket','tofc'].includes(p.t):c==='atm'?['atm','locker'].includes(p.t):c==='etc'?['aed','baby','bus','rest'].includes(p.t):p.t===c;
-const plab=p=>{if(p.t==='exit')return koExit(p.n)+(koExit(p.n)===p.n?'번 출구':'');if(p.t==='gate')return koGate(p.lv,p.n);if(p.t==='shop'){const s=KOD.shop[p.n];return s?s[0]+' · '+s[1]:p.n}
+const inCat=(p,c)=>p.t==='exitx'?c==='etc':c==='wc'?['wc','wcm','wcf','wcx','wc2','nurse'].includes(p.t):c==='info'?['info','info2','ticket','tofc'].includes(p.t):c==='atm'?['atm','locker'].includes(p.t):c==='etc'?['aed','baby','bus','rest'].includes(p.t):p.t===c;
+const plab=p=>{if(p.t==='place')return '바스타 신주쿠 (고속버스 터미널)';if(p.t==='exit'||p.t==='exitx'){const n=koExit(p.n),[x,z]=N[p.i],num=/^\d+$/.test(p.n);let s=p.lv==='B2'?(num?'서브나드 '+n+'번 출구':'메트로 '+n+' 출구'):(num&&z>240)?'도에이 '+n+'번 출구':(num&&x<-60)?'서쪽 광장 '+n+'번 계단':(num?n+'번 출구':n+' 출구');return p.t==='exitx'?s+' (폐쇄)':s}if(p.t==='gate')return koGate(p.lv,p.n);if(p.t==='shop'){const s=KOD.shop[p.n];return s?s[0]+' · '+s[1]:p.n}
  if(KOD.fac[p.n]&&p.t!=='ev')return KOD.fac[p.n];if(p.t==='bus')return '버스 승차장 '+p.n;return PT[p.t]+(p.n&&!/^(男|女|多目的|トイレ)/.test(p.n)&&PT[p.t]!==p.n?' '+p.n:'')};
 const lvKo=li=>LVM[li].ko;
 // ---------- 길찾기 ----------

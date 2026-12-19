@@ -35,7 +35,7 @@ function walkable(S,x,z){if(!S._wg){const [x0,z0,x1,z1]=S.box,nx=Math.ceil(x1-x0
 
 // ---------- 계단·에스컬레이터 ----------
 function stairsDown(mb,v,S){const [k,cx,cz,ux,uz,L,W]=v;const vx=-uz,vz=ux,esc=k==='e';
- const dEl=(S&&S.els&&v[11]&&S.els[v[11]]!==undefined)?Math.abs(S.els[v[11]]-S.el):99,rise=Math.max(1.2,Math.min(esc?Math.max(0,L-1.2)*0.577:L*0.533,dEl)),n=Math.max(4,Math.round(rise/(esc?0.2:0.17))),h=rise/n,t=L/n,s0=-L/2;const P=(s,l,y)=>[cx+ux*s+vx*l,y,cz+uz*s+vz*l];const w=W/2-(esc?0.18:0.05);
+ const dEl=(S&&S.els&&v[11]&&S.els[v[11]]!==undefined)?Math.abs(S.els[v[11]]-S.el):99,rise=dEl<90?Math.max(1.2,dEl):Math.max(1.2,esc?Math.max(0,L-1.2)*0.577:L*0.533),n=Math.max(4,Math.round(rise/(esc?0.2:0.17))),h=rise/n,t=L/n,s0=-L/2;const P=(s,l,y)=>[cx+ux*s+vx*l,y,cz+uz*s+vz*l];const w=W/2-(esc?0.18:0.05);
  const cT=esc?COL.esc:COL.tread,mT=esc?7:6;
  for(let i=0;i<n;i++){const a=s0+i*t,b=a+t,y=-(i+1)*h;mb.q([P(a,-w,y),P(b,-w,y),P(b,w,y),P(a,w,y)],[0,1,0],cT,mT,[[0,0],[1,0],[1,W],[0,W]]);
   mb.q([P(a,-w,y),P(a,w,y),P(a,w,y+h),P(a,-w,y+h)],[ux,0,uz],esc?COL.esc:hx('#a9a397'),0,[[0,0],[1,0],[1,1],[0,1]])}
@@ -53,7 +53,7 @@ function stairsDown(mb,v,S){const [k,cx,cz,ux,uz,L,W]=v;const vx=-uz,vz=ux,esc=k
  mb.q([P(-s0,-W/2,-rise+2.6),P(-s0,W/2,-rise+2.6),P(-s0,W/2,0),P(-s0,-W/2,0)],[-ux,0,-uz],COL.wall,3,[[0,0],[1,0],[1,1],[0,1]])}
 function stairs(mb,v,S){const [k,cx,cz,ux,uz,L,W,d]=v;const vx=-uz,vz=ux,esc=k==='e';
  const flat=esc?Math.min(1.2,L*0.2):0,slen=L-flat*2,dEl=(S&&S.els&&v[11]&&S.els[v[11]]!==undefined)?Math.abs(S.els[v[11]]-S.el):99;
- let rise=esc?slen*0.577:L*0.533;rise=Math.max(0.6,Math.min(rise,dEl,d===0?1.6:99));const n=Math.max(3,Math.round(rise/(esc?0.2:0.16))),h=rise/n,t=slen/n;
+ let rise=esc?slen*0.577:L*0.533;rise=d===0?Math.max(0.6,Math.min(rise,1.6)):(dEl<90?Math.max(0.6,dEl):Math.max(0.6,rise));/* 다음 층 높이까지 끝까지(검수 C7) */const n=Math.max(3,Math.round(rise/(esc?0.2:0.16))),h=rise/n,t=slen/n;
  const s0=-L/2;const P=(s,l,y)=>[cx+ux*s+vx*l,y,cz+uz*s+vz*l];const w=W/2-(esc?0.18:0.05);
  const cT=esc?COL.esc:COL.tread,mT=esc?7:6;
  if(esc){mb.q([P(s0,-w,0.02),P(s0+flat,-w,0.02),P(s0+flat,w,0.02),P(s0,w,0.02)],[0,1,0],COL.metal,8,[[0,0],[flat,0],[flat,1],[0,1]])}
@@ -91,16 +91,23 @@ function elevator(mb,v,S,signs){const [k,cx,cz,ux,uz,L,W]=v;const vx=-uz,vz=ux;
 
 // ---------- 장면 전체 ----------
 const SHOP=new Set(['B001']),WCC={B007:'wcm',B008:'wcf',B010:'wc',B011:'wcx',B016:'nurse'};
-function build(S){HC=S.hc||3.4;const mb=new MB(),signs=[];
+// 개찰기 윗면 색: 가까운(15m 안) 이름 붙은 개찰의 운영사 색
+function gateOp(lk,n){if(lk==='B2'&&(n==='西改札'||n==='東改札'))return 'M';if(lk==='B3'||/大江戸|小滝橋|ＪＲ新宿駅方面/.test(n))return 'E';if(lk==='2F'&&n==='中央改札')return 'S';
+ if(/^西口(地上|地下)改札$|南札口/.test(n))return 'O';if(/^京王|新都心口|広場口|ルミネ口/.test(n))return 'K';return n?'J':''}
+const OPC={J:'#2e9a5a',M:'#e0464a',E:'#b6007a',S:'#2f5fb3',O:'#1e8fd6',K:'#c8237c'};
+function gateCol(S,x,z){let b='',bd=225;for(const o of (S.opens||[])){if(!o[4])continue;const d=((o[0]+o[2])/2-x)**2+((o[1]+o[3])/2-z)**2;if(d<bd){bd=d;b=o[4]}}
+ const op=gateOp(S.key,b)||(S.key==='B2'?'M':S.key==='B3'?'E':'J');return OPC[op]}
+function build(S){const els=Object.values(S.els||{}).filter(e=>e>(S.el||0)+0.5),fh=els.length?Math.min(FH,Math.min(...els)-(S.el||0)):8;   // 겉벽은 바로 위층 바닥 높이까지(검수 C1)
+HC=S.hc||3.4;const mb=new MB(),signs=[];
  // 아주 큰 '기타' 공간: 버스 승강장(도로 바닥+난간) / 지하 광장 구멍(하늘로 열림, IMDF opentobelow 방식)
- for(const o of (S.open2||[])){const p=o.p,t=o.t,road=o.style==='road',fc=road?COL.asph:hx('#7b7f84'),up=[0,1,0];
-  for(let i=0;i+2<t.length;i+=3)for(const k of [t[i],t[i+1],t[i+2]])mb.v(p[2*k],0.006,p[2*k+1],up,fc,0,p[2*k],p[2*k+1]);
-  for(const e of o.e)if(e[4]==='front'){mb.wall(e[0],e[1],e[2],e[3],0,1.1,road?COL.metal:hx('#cfe3ea'),8)}
-  if(!road){const sky=[0.80,0.88,0.96],dn=[0,-1,0];for(let i=0;i+2<t.length;i+=3)for(const k of [t[i],t[i+1],t[i+2]])mb.v(p[2*k],HC+0.012,p[2*k+1],dn,sky,10,0,0);
-   const n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;mb.wall(p[2*i],p[2*i+1],p[2*j],p[2*j+1],HC-0.02,HC+0.9,hx('#a7a49c'),0)}}}
+ for(const o of (S.open2||[])){const p=o.p,t=o.t,road=o.style==='road',fc=road?COL.asph:COL.floor,up=[0,1,0];   // 지하의 넓은 곳은 하늘 구멍이 아니라 바닥·천장이 있는 홀(검수 C2)
+  for(let i=0;i+2<t.length;i+=3)for(const k of [t[i],t[i+1],t[i+2]])mb.v(p[2*k],road?0.006:0.004,p[2*k+1],up,fc,road?0:1,p[2*k],p[2*k+1]);
+  if(road){for(const e of o.e)if(e[4]==='front'){mb.wall(e[0],e[1],e[2],e[3],0,1.1,COL.metal,8)}}
+  else{const dn=[0,-1,0];for(let i=0;i+2<t.length;i+=3)for(const k of [t[i],t[i+1],t[i+2]])mb.v(p[2*k],HC+0.01,p[2*k+1],dn,COL.ceil,2,p[2*k],p[2*k+1])}}
  for(const r of S.gf)mb.hq(r[0],r[1],r[2],r[3],0,COL.gfloor,9);
  for(const r of S.fl)mb.hq(r[0],r[1],r[2],r[3],0,COL.floor,1);
  for(const r of S.fo)mb.hq(r[0],r[1],r[2],r[3],0,COL.pave,9);
+ for(const r of (S.gd||[]))mb.hq(r[0],r[1],r[2],r[3],-0.02,COL.asph,0);   // 1층 바깥 지면(검수 C10)
  // 바깥 보행로: 폭 3.2m 띠 + 꺾이는 곳 둥근 판
  const PW=1.6,up=[0,1,0],disc=(x,z)=>{for(let k=0;k<8;k++){const a0=k*Math.PI/4,a1=a0+Math.PI/4;mb.v(x,0.002,z,up,COL.pave,9,x,z);mb.v(x+Math.cos(a0)*PW,0.002,z+Math.sin(a0)*PW,up,COL.pave,9,x,z);mb.v(x+Math.cos(a1)*PW,0.002,z+Math.sin(a1)*PW,up,COL.pave,9,x,z)}};
  for(const p of S.paths){for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3],L=Math.hypot(bx-ax,bz-az);if(L<0.05)continue;const nx=-(bz-az)/L*PW,nz=(bx-ax)/L*PW;
@@ -111,11 +118,11 @@ function build(S){HC=S.hc||3.4;const mb=new MB(),signs=[];
   if(k==='wall')mb.wall(ax,az,bx,bz,0,HC,COL.wall,3);
   else if(k==='fence'){mb.wall(ax,az,bx,bz,0,1.1,COL.metal,8);mb.wall(ax,az,bx,bz,2.5,HC,COL.wall,3)}
   else if(k==='door'){mb.wall(ax,az,bx,bz,2.3,HC,COL.wall,3)}
-  else if(k==='facade')mb.wall(ax,az,bx,bz,0,FH,COL.facade,12);
-  else if(k==='fdoor'){mb.wall(ax,az,bx,bz,2.6,FH,COL.facade,12,0,0);mb.wall(ax,az,bx,bz,2.45,2.6,COL.dark,0)}
+  else if(k==='facade')mb.wall(ax,az,bx,bz,0,fh,COL.facade,12);
+  else if(k==='fdoor'){mb.wall(ax,az,bx,bz,2.6,fh,COL.facade,12,0,0);mb.wall(ax,az,bx,bz,2.45,2.6,COL.dark,0)}
   else if(k==='gate'){mb.wall(ax,az,bx,bz,2.5,HC,COL.dark,0);
-   const ux=(bx-ax)/L,uz=(bz-az)/L,n=Math.max(2,Math.floor(L/0.92)+1);
-   const acc=S.key==='B2'?hx('#e0464a'):S.key==='B3'?hx('#b6007a'):hx('#2e9a5a'),GC=[acc,hx('#d9dcdf'),hx('#cfd3d7'),hx('#5b6168'),hx('#b9bec4')];
+   const ux=(bx-ax)/L,uz=(bz-az)/L,n=L<0.6?0:Math.max(1,Math.round(L/0.92));   // 짧은 조각은 0대, 0.92m마다 1대(검수 C5)
+   const acc=hx(gateCol(S,(ax+bx)/2,(az+bz)/2)),GC=[acc,hx('#d9dcdf'),hx('#cfd3d7'),hx('#5b6168'),hx('#b9bec4')];
    for(let i=0;i<n;i++){const t=(i+0.5)/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;mb.model(GATE,x,z,ux,uz,GC,0)}}}
  const parea=p=>{let a=0;const n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;a+=p[2*i]*p[2*j+1]-p[2*j]*p[2*i+1]}return Math.abs(a)/2};
  let ri=0;for(const r of S.rooms){ri++;const c=r.c,wk=WCC[c],wc=!!wk,base=wc?COL.wc:COL.wall;
@@ -172,7 +179,7 @@ function build(S){HC=S.hc||3.4;const mb=new MB(),signs=[];
   if(v[7]<0&&v[10]&&v[12]){const [k,cx,cz,ux,uz,L]=v;signs.push({kind:'exit',key:v[10],x:cx-ux*(L/2+0.32),z:cz-uz*(L/2+0.32),y:2.3,nx:-ux,nz:-uz,w:1.15,h:0.36})}}
  return {data:new Float32Array(mb.a),count:mb.a.length/12,signs}}
 function assemble(arr){const S={fl:[],fo:[],paths:[],gf:[],ce:[],rooms:[],cols:[],walls:[],opens:[],vert:[],fac:[],nodes:[],zone:[],links:[]};
- for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.r);break;case 'ce':S.ce.push(r.r);break;
+ for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'gd':(S.gd=S.gd||[]).push(r.r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.r);break;case 'ce':S.ce.push(r.r);break;
   case 'room':S.rooms.push(r);break;case 'col':S.cols.push(r);break;case 'wall':S.walls.push(r.w);break;case 'open':S.opens.push(r.o);break;case 'vert':S.vert.push(r.v);break;case 'fac':S.fac.push(r);break;
   case 'node':S.nodes.push([r.x,r.z]);S.zone.push(r.zone);break;case 'link':S.links.push([r.a,r.b]);break}}return S}
 G.RVMESH={build,HC,COL,pip,walkable,hx,MB,assemble,FH};
