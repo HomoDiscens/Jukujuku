@@ -94,6 +94,7 @@ const SHOP=new Set(['B001']),WCC={B007:'wcm',B008:'wcf',B010:'wc',B011:'wcx',B01
 // 개찰기 윗면 색: 가까운(15m 안) 이름 붙은 개찰의 운영사 색
 function gateOp(lk,n){if(lk==='B2'&&(n==='西改札'||n==='東改札'))return 'M';if(lk==='B3'||/大江戸|小滝橋|ＪＲ新宿駅方面/.test(n))return 'E';if(lk==='2F'&&n==='中央改札')return 'S';
  if(/^西口(地上|地下)改札$|南札口/.test(n))return 'O';if(/^京王|新都心口|広場口|ルミネ口/.test(n))return 'K';return n?'J':''}
+const ENDC={x:'#1d74e8',g:'#f08a00',b:'#5b6168',e:'#d93a3a',d:'#7a5ccf'};
 const OPC={J:'#2e9a5a',M:'#e0464a',E:'#b6007a',S:'#2f5fb3',O:'#1e8fd6',K:'#c8237c'};
 function gateCol(S,x,z){let b='',bd=225;for(const o of (S.opens||[])){if(!o[4])continue;const d=((o[0]+o[2])/2-x)**2+((o[1]+o[3])/2-z)**2;if(d<bd){bd=d;b=o[4]}}
  const op=gateOp(S.key,b)||(S.key==='B2'?'M':S.key==='B3'?'E':'J');return OPC[op]}
@@ -142,6 +143,10 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
    if(c==='B001'||(r.n&&c!=='B005'&&c!=='B006'&&!wk)){if(r.n)signs.push({kind:'text',key:'t:'+r.n,x:mx+nx*0.06,z:mz+nz*0.06,y:2.8,nx,nz,w:Math.min(L*0.92,3.4),h:0.34});continue}
    const key=wk||(c==='B005'?'ticket':'info');const wide=key==='wc'?0.9:(key==='ticket'||key==='info')?1.5:0.48;
    signs.push({kind:'icon',key,x:mx+nx*0.04,z:mz+nz*0.04,y:front?2.8:2.75,nx,nz,w:wide,h:0.45})}}
+ // 길이 끝나는 곳 표시: 바닥 원 + 이유 간판(파랑 다른 층 / 주황 개찰 안 / 회색 건물 입구 / 빨강 지도 끝 / 보라 자료 끝)
+ for(const o of (S.ends||[])){const c=hx(ENDC[o.t]||'#888'),up=[0,1,0],R=1.05;for(let i=0;i<8;i++){const a0=i*Math.PI/4,a1=(i+1)*Math.PI/4;mb.v(o.x,0.03,o.z,up,c,10,0,0);mb.v(o.x+Math.cos(a1)*R,0.03,o.z+Math.sin(a1)*R,up,c,10,0,0);mb.v(o.x+Math.cos(a0)*R,0.03,o.z+Math.sin(a0)*R,up,c,10,0,0)}
+  const nx=-(o.fx||0),nz=-(o.fz||1);if(o.t!=='x')mb.box(o.x+o.fx*0.15,o.z+o.fz*0.15,-nz,nx,0.07,0.07,0,2.3,COL.metal,8,COL.metal);
+  signs.push({kind:'text',key:'e:'+o.t+'|'+o.lb,x:o.x+nx*0.1,z:o.z+nz*0.1,y:o.t==='x'?2.8:2.5,nx,nz,w:3.6,h:0.56})}
  for(const o of (S.tf||[])){const f=[o.fx||0,o.fz||1],rx=-f[1],rz=f[0],x=o.x,z=o.z,pole=()=>mb.box(x,z,rx,rz,0.08,0.08,0,2.45,COL.metal,8,COL.metal);
   const sg=(key,y,w,h)=>signs.push({kind:key.startsWith('t:')?'text':'icon',key,x:x+f[0]*0.36,z:z+f[1]*0.36,y,nx:f[0],nz:f[1],w,h});
   // 사진 참고 간단 모델: 앞면이 통로(f) 쪽. B(가로 중심, 가로 길이, 앞에서 깊이 d0~d1, 높이 y0~y1, 색, 재질, 윗면 색)
@@ -179,8 +184,8 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
   if(v[7]<0&&v[10]&&v[12]){const [k,cx,cz,ux,uz,L]=v;signs.push({kind:'exit',key:v[10],x:cx-ux*(L/2+0.32),z:cz-uz*(L/2+0.32),y:2.3,nx:-ux,nz:-uz,w:1.15,h:0.36})}}
  return {data:new Float32Array(mb.a),count:mb.a.length/12,signs}}
 function assemble(arr){const S={fl:[],fo:[],paths:[],gf:[],ce:[],rooms:[],cols:[],walls:[],opens:[],vert:[],fac:[],nodes:[],zone:[],links:[]};
- for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'gd':(S.gd=S.gd||[]).push(r.r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.r);break;case 'ce':S.ce.push(r.r);break;
+ for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'gd':(S.gd=S.gd||[]).push(r.r);break;case 'end':(S.ends=S.ends||[]).push(r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.r);break;case 'ce':S.ce.push(r.r);break;
   case 'room':S.rooms.push(r);break;case 'col':S.cols.push(r);break;case 'wall':S.walls.push(r.w);break;case 'open':S.opens.push(r.o);break;case 'vert':S.vert.push(r.v);break;case 'fac':S.fac.push(r);break;
   case 'node':S.nodes.push([r.x,r.z]);S.zone.push(r.zone);break;case 'link':S.links.push([r.a,r.b]);break}}return S}
-G.RVMESH={build,HC,COL,pip,walkable,hx,MB,assemble,FH};
+G.RVMESH={ENDC,build,HC,COL,pip,walkable,hx,MB,assemble,FH};
 })(typeof window!=='undefined'?window:globalThis);

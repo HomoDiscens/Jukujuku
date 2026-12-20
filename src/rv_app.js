@@ -54,6 +54,9 @@ function drawDir(c,items,w,h,title){c.fillStyle='#24282c';c.fillRect(0,0,w,h);c.
   else{c.fillStyle='#5b6b80';rr(c,tx,22,34,34,6);c.fill();c.fillStyle='#fff';c.font='800 22px '+sans;c.textAlign='center';c.fillText(it.dn?'↓':'↑',tx+17,40);tx+=42}
   c.textAlign='left';c.fillStyle=it.type==='exit'?'#ffd400':'#fff';const lb=it.ko||it.jp;if(it.ko&&it.ko!==it.jp){fit(c,lb,IW-(tx-x0)-8,30,'700');c.fillText(lb,tx,34);c.fillStyle='#b9c1c9';fit(c,it.jp,IW-(tx-x0)-8,17,'500');c.fillText(it.jp,tx+1,62)}else{fit(c,lb,IW-(tx-x0)-8,36,'700');c.fillText(lb,tx,40)}
   c.font='500 19px '+sans;c.fillStyle='#c9d0d6';c.fillText(it.en,x0+60,78)})}
+function drawEnd(c,t,lb,w,h){const col=RM.ENDC[t]||'#888';c.fillStyle=col;rr(c,0,0,w,h,12);c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(42,h/2,26,0,7);c.fill();
+ c.fillStyle=col;c.font='800 34px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText(t==='x'?'⇅':t==='g'?'!':t==='b'?'⌂':t==='e'?'✕':'…',42,h/2+2);
+ c.fillStyle='#fff';c.textAlign='left';fit(c,lb,w-90,32,'800');c.fillText(lb,80,h/2+1)}
 function drawText(c,t,w,h){const [ko,sub]=koText(t);c.fillStyle='#22262b';rr(c,0,0,w,h,6);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
  if(sub&&sub!==ko){fit(c,ko,w-20,40,'700');c.fillText(ko,w/2,h*0.36);c.fillStyle='#b9c1c9';fit(c,sub,w-24,22,'500');c.fillText(sub,w/2,h*0.78)}else{fit(c,ko,w-20,Math.round(h*0.62),'700');c.fillText(ko,w/2,h/2+1)}}
 function drawIcon(c,k,w,h){c.fillStyle='#ffffff';rr(c,0,0,w,h,10);c.fill();
@@ -109,7 +112,7 @@ function buildLevel(k){if(LS[k])return LS[k];const S=LVD[k],mesh=RM.build(S),P=s
  const gp={};for(const o of S.opens){if(!o[4])continue;const L=Math.hypot(o[2]-o[0],o[3]-o[1]),ux=(o[2]-o[0])/L,uz=(o[3]-o[1])/L,mx=(o[0]+o[2])/2,mz=(o[1]+o[3])/2;
   if(gp[o[4]]===undefined){const op=opOf(k,o[4]);gp[o[4]]=plate(440,SH,c=>drawGate(c,o[4],op,440,SH,k))}const W=Math.min(1.85,Math.max(1.1,L*0.6));
   for(const sd of [1,-1]){const nx=-uz*sd,nz=ux*sd;Q.push({x:mx+nx*0.15,z:mz+nz*0.15,y:2.72,rx:nz,rz:-nx,w:W,h:W*SH/440,plate:gp[o[4]]})}}
- const ip={};for(const s of mesh.signs){const key=s.kind==='exit'?'x:'+s.key:s.key;if(ip[key]===undefined){if(key.startsWith('t:')){const [ko,sub]=koText(key.slice(2)),two=sub&&sub!==ko,w=Math.min(560,Math.max(120,24+[...ko].length*40,two?24+[...sub].length*22:0)),hh=two?92:64;ip[key]=[plate(w,hh,c=>drawText(c,key.slice(2),w,hh)),w/hh]}else{const w=(key==='wc'||key==='esc_up'||key==='esc_dn')?200:(key==='ticket'||key==='info'||key==='tmach'||key==='atm'||key==='locker'||key==='baby'||key==='rest')?340:key==='aed'?200:key.startsWith('b:')?200:key.startsWith('x:')?Math.max(190,100+key.length*36):100;ip[key]=[plate(w,100,c=>drawIcon(c,key,w,100)),w/100]}}
+ const ip={};for(const s of mesh.signs){const key=s.kind==='exit'?'x:'+s.key:s.key;if(ip[key]===undefined){if(key.startsWith('e:')){const [t,lb]=key.slice(2).split('|'),w=Math.min(640,Math.max(220,90+[...lb].length*31));ip[key]=[plate(w,84,c=>drawEnd(c,t,lb,w,84)),w/84]}else if(key.startsWith('t:')){const [ko,sub]=koText(key.slice(2)),two=sub&&sub!==ko,w=Math.min(560,Math.max(120,24+[...ko].length*40,two?24+[...sub].length*22:0)),hh=two?92:64;ip[key]=[plate(w,hh,c=>drawText(c,key.slice(2),w,hh)),w/hh]}else{const w=(key==='wc'||key==='esc_up'||key==='esc_dn')?200:(key==='ticket'||key==='info'||key==='tmach'||key==='atm'||key==='locker'||key==='baby'||key==='rest')?340:key==='aed'?200:key.startsWith('b:')?200:key.startsWith('x:')?Math.max(190,100+key.length*36):100;ip[key]=[plate(w,100,c=>drawIcon(c,key,w,100)),w/100]}}
   const hh=s.h,ww=s.kind==='exit'?hh*ip[key][1]:s.kind==='text'?Math.min(s.w,hh*ip[key][1]):s.w;Q.push({x:s.x+s.nx*0.03,z:s.z+s.nz*0.03,y:s.y,rx:s.nz,rz:-s.nx,w:ww,h:hh,plate:ip[key][0]})}
  const SB=new RM.MB(),done=new Set();for(const q of Q){if(!q.box||done.has(q.box))continue;done.add(q.box);const s=q.box,W=Math.max(...Q.filter(o=>o.box===s).map(o=>o.w))+0.1;
   SB.box(s.x,s.z,s.tx,s.tz,W,0.08,2.42,2.9,RM.COL.dark,0);for(const sd of [-0.42,0.42])SB.box(s.x+s.tx*W*sd,s.z+s.tz*W*sd,1,0,0.03,0.03,2.9,S.hc||HC,RM.COL.metal,8)}
@@ -340,9 +343,13 @@ let big=false,mW=132,mH=132,mzoom=1,mpx=0,mpz=0,mdrag=null,mmoved=false;const mp
 function sizeMini(){mW=big?Math.min(W-20,560):132;mH=big?Math.min(H*0.62,460):132;mc.style.width=mW+'px';mc.style.height=mH+'px';mc.width=Math.round(mW*DPR);mc.height=Math.round(mH*DPR);drawMini()}
 function mview(){const b=(LVD[LEV[st.lv]]||{box:[-100,-100,100,100]}).box,s=big?Math.min(mW/(b[2]-b[0]),mH/(b[3]-b[1]))*0.98*mzoom:1.25;return {s,cx:big?(b[0]+b[2])/2+mpx:st.px,cz:big?(b[1]+b[3])/2+mpz:st.pz,b}}
 function miniReset(){big=false;mzoom=1;mpx=0;mpz=0;mptr.clear();mdrag=null;sizeMini();$('mclose').style.display='none'}
+const ENDL={};for(const e of (window.SJNET&&SJNET.ends)||[]){const b=BASE[e[0]];if(b===undefined)continue;(ENDL[e[0]]=ENDL[e[0]]||[]).push([b+e[1],e[2]])}
 function drawMini(){const P=PLAN[st.lv];if(!P)return;const v=mview();mx.setTransform(DPR,0,0,DPR,0,0);mx.fillStyle='#e6e8eb';mx.fillRect(0,0,mW,mH);
  mx.save();mx.translate(mW/2,mH/2);mx.scale(v.s/PPM,v.s/PPM);mx.translate(-(v.cx-v.b[0])*PPM,-(v.cz-v.b[1])*PPM);mx.drawImage(P.cv,0,0);mx.restore();
  const px=mW/2+(st.px-v.cx)*v.s,pz=mH/2+(st.pz-v.cz)*v.s,hf=st.hfov/2;mx.fillStyle='rgba(29,116,232,.25)';mx.beginPath();mx.moveTo(px,pz);mx.arc(px,pz,big?30:26,st.yaw-Math.PI/2-hf,st.yaw-Math.PI/2+hf);mx.closePath();mx.fill();
+ for(const [i,t] of (ENDL[LEV[st.lv]]||[])){const ex=mW/2+(N[i][0]-v.cx)*v.s,ez=mH/2+(N[i][1]-v.cz)*v.s;if(ex<-5||ez<-5||ex>mW+5||ez>mH+5)continue;mx.fillStyle=RM.ENDC[t];mx.strokeStyle='#fff';mx.lineWidth=1.2;mx.beginPath();mx.arc(ex,ez,big?4.2:3,0,7);mx.fill();mx.stroke()}
+ if(big){const LG=[['x','다른 층'],['g','개찰 안'],['b','건물 입구'],['e','지도 끝'],['d','자료 끝']];mx.fillStyle='rgba(255,255,255,.92)';mx.fillRect(6,mH-24,mW-12,18);mx.font='600 10px '+sans;mx.textAlign='left';mx.textBaseline='middle';let lx=12;
+  for(const [t,l] of LG){mx.fillStyle=RM.ENDC[t];mx.beginPath();mx.arc(lx+4,mH-15,4,0,7);mx.fill();mx.fillStyle='#333';mx.fillText(l,lx+11,mH-15);lx+=mx.measureText(l).width+22}}
  mx.fillStyle='#1d74e8';mx.strokeStyle='#fff';mx.lineWidth=2;mx.beginPath();mx.arc(px,pz,5.5,0,7);mx.fill();mx.stroke();
  mx.fillStyle='rgba(18,22,27,.75)';mx.fillRect(4,4,30,18);mx.fillStyle='#fff';mx.font='700 12px '+sans;mx.textAlign='center';mx.textBaseline='middle';mx.fillText(LEV[st.lv],19,13)}
 // 펼친 미니맵 안에서: 두 손가락으로 확대, 한 손가락으로 끌어 옮기기 (브라우저 화면 확대 대신)

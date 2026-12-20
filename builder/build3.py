@@ -13,6 +13,31 @@ EL={l['key']:l['el'] for l in LEVELS}
 O2L={o:l['key'] for l in LEVELS for o in l['ords']}
 ONLY=sys.argv[3].split(',') if len(sys.argv)>3 else None
 N,LK=network(BASE)
+# ---- 1층(지상) 자르기: 역 중심(개찰구 평균 위치)에서 R m 밖의 지상 보도는 뺀다 ----
+CX0,CZ0,RCUT=-55.0,79.3,250.0
+GROUND={0.0,1.0}
+far=lambda x,z:math.hypot(x-CX0,z-CZ0)>RCUT
+drop={k for k,n in N.items() if n['o'] in GROUND and far(n['x'],n['z'])}
+for k in drop:N.pop(k)
+LK=[l for l in LK if l['start_id'] in N and l['end_id'] in N]
+par={k:k for k,n in N.items() if n['o'] in GROUND}
+def fnd(a):
+    while par[a]!=a:par[a]=par[par[a]];a=par[a]
+    return a
+for l in LK:
+    a,b=l['start_id'],l['end_id']
+    if a in par and b in par:par[fnd(a)]=fnd(b)
+keep=set()
+for l in LK:   # 다른 층과 이어진 조각만 남김
+    a,b=l['start_id'],l['end_id']
+    if (a in par)!=(b in par):keep.add(fnd(a if a in par else b))
+isl=[k for k in par if fnd(k) not in keep]
+for k in isl:N.pop(k)
+LK=[l for l in LK if l['start_id'] in N and l['end_id'] in N]
+print('1F crop: removed',len(drop),'far +',len(isl),'island nodes',file=sys.stderr)
+def ctr(r):
+    q=[p for g in r['R'] for p in g] if r.get('R') else ([r['P']] if r.get('P') else [])
+    return (sum(p[0] for p in q)/len(q),sum(p[1] for p in q)/len(q)) if q else (CX0,CZ0)
 WALK={'B029','B030','B025','B004','B026'};VERT={'B021':'s','B022':'v','B023':'e'}
 R2=lambda v:round(v,2)
 def flat(ring):return [R2(c) for q in ring for c in q]
@@ -32,10 +57,15 @@ def build(lv):
     for fl in lv['files']:sp+=layer(BASE,fl,'Space');fx+=layer(BASE,fl,'Fixture');op+=layer(BASE,fl,'Opening');flo+=layer(BASE,fl,'Floor');fa+=layer(BASE,fl,'Facility')
     ok=lambda r:r.get('R') and any(len(g)>=3 for g in r['R'])
     sp=[r for r in sp if ok(r)];fx=[r for r in fx if ok(r)];flo=[r for r in flo if ok(r)];op=[r for r in op if r.get('R')]
+    if lv['key']=='1F':   # 지상층은 잘린 범위(+15m) 안의 도형만
+        cut=lambda L_:[r for r in L_ if not (math.hypot(ctr(r)[0]-CX0,ctr(r)[1]-CZ0)>RCUT+15)]
+        sp,fx,flo,op,fa=cut(sp),cut(fx),cut(flo),cut(op),cut(fa)
     infl=[f for f in flo if f['category']!='2'];outfl=[f for f in flo if f['category']=='2'];hasout=bool(outfl)
     xs=[q[0] for r in sp+flo for g in r['R'] for q in g];zs=[q[1] for r in sp+flo for g in r['R'] for q in g]
     xs+=[n['x'] for n in N.values() if n['o'] in ords];zs+=[n['z'] for n in N.values() if n['o'] in ords]
-    box=(math.floor(min(xs))-4,math.floor(min(zs))-4,math.ceil(max(xs))+4,math.ceil(max(zs))+4);G=Grid(box)
+    box=(math.floor(min(xs))-4,math.floor(min(zs))-4,math.ceil(max(xs))+4,math.ceil(max(zs))+4)
+    if lv['key']=='1F':box=(max(box[0],math.floor(CX0-RCUT-20)),max(box[1],math.floor(CZ0-RCUT-20)),min(box[2],math.ceil(CX0+RCUT+20)),min(box[3],math.ceil(CZ0+RCUT+20)))
+    G=Grid(box)
     lvn=[(n['x'],n['z']) for n in N.values() if n['o'] in ords]
     def hasnode(r):  # 기타(B019) 공간 안에 보행 네트워크 지점이 있으면 통로로 본다
         xs_=[q[0] for g in r['R'] for q in g];zs_=[q[1] for g in r['R'] for q in g]
