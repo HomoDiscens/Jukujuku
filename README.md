@@ -19,6 +19,7 @@ GitHub Pages(Settings → Pages → Branch `main`, 폴더 `/docs`)를 켜면 두
 3. 가게·시설: 도쿄도 자료 zip(https://www.toshiseibi.metro.tokyo.lg.jp/kiban/shinjuku_terminal/pdf/shisetsu_root.zip)을 풀고 `python3 -I builder/facilities.py <풀린 폴더> docs`
 4. 한국어 이름: `python3 -I builder/apply_ko.py docs` (사전: `builder/ko_names.json`)
 5. 길 끝 표시: `python3 -I builder/path_ends.py docs`
+- `builder/zones.py docs` — 벽·기둥·바닥·천장에 구역(JR·자유통로·게이오·오다큐·메트로·서브나드·오에도·바스타) 번호를 붙여 구역별 실제 색과 무늬를 입힘 (path_ends 다음에 실행). 색 근거 사진: `docs/color_sources.json`
 6. `cp src/rv_mesh.js src/rv_app.js docs/` 후, AR은 `src/ar_template.html`에 `docs/net.json`과 `src/ar_app.js`를 끼워 `docs/ar.html` 생성
 
 ## 자료 출처

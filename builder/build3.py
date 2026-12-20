@@ -18,6 +18,24 @@ CX0,CZ0,RCUT=-55.0,79.3,250.0
 GROUND={0.0,1.0}
 far=lambda x,z:math.hypot(x-CX0,z-CZ0)>RCUT
 drop={k for k,n in N.items() if n['o'] in GROUND and far(n['x'],n['z'])}
+# 사용자 요청(12/20): 1층 바깥 길은 없애고, 지하·건물에서 밖으로 나오는 지점(출구) 주변 12m만 남긴다
+OUTS={k for k,n in N.items() if n['o']==0.0}
+adj0=collections.defaultdict(list);anch=set()
+for l in LK:
+    a,b=l['start_id'],l['end_id']
+    if a in OUTS and b in OUTS:
+        d=float(l.get('distance') or 0) or math.hypot(N[a]['x']-N[b]['x'],N[a]['z']-N[b]['z']);adj0[a].append((b,d));adj0[b].append((a,d))
+    elif a in OUTS and b in N:anch.add(a)
+    elif b in OUTS and a in N:anch.add(b)
+import heapq
+dist={a:0.0 for a in anch};hq=[(0.0,a) for a in anch]
+while hq:
+    d,a=heapq.heappop(hq)
+    if d>dist.get(a,1e9) or d>12:continue
+    for b,w in adj0[a]:
+        if d+w<dist.get(b,1e9):dist[b]=d+w;heapq.heappush(hq,(d+w,b))
+drop|={k for k in OUTS if dist.get(k,1e9)>12}
+EXITN={k for k in OUTS if k in dist}
 for k in drop:N.pop(k)
 LK=[l for l in LK if l['start_id'] in N and l['end_id'] in N]
 par={k:k for k,n in N.items() if n['o'] in GROUND}
@@ -54,13 +72,19 @@ summary={}
 def build(lv):
     ords=set(lv['ords']);o=max(ords)
     sp,fx,op,flo,fa=[],[],[],[],[]
-    for fl in lv['files']:sp+=layer(BASE,fl,'Space');fx+=layer(BASE,fl,'Fixture');op+=layer(BASE,fl,'Opening');flo+=layer(BASE,fl,'Floor');fa+=layer(BASE,fl,'Facility')
+    for fl in lv['files']:
+        a_,b_,c_,d_,e_=layer(BASE,fl,'Space'),layer(BASE,fl,'Fixture'),layer(BASE,fl,'Opening'),layer(BASE,fl,'Floor'),layer(BASE,fl,'Facility')
+        for r in a_+b_+c_+d_+e_:r['_f']=fl
+        sp+=a_;fx+=b_;op+=c_;flo+=d_;fa+=e_
     ok=lambda r:r.get('R') and any(len(g)>=3 for g in r['R'])
     sp=[r for r in sp if ok(r)];fx=[r for r in fx if ok(r)];flo=[r for r in flo if ok(r)];op=[r for r in op if r.get('R')]
     if lv['key']=='1F':   # 지상층은 잘린 범위(+15m) 안의 도형만
         cut=lambda L_:[r for r in L_ if not (math.hypot(ctr(r)[0]-CX0,ctr(r)[1]-CZ0)>RCUT+15)]
         sp,fx,flo,op,fa=cut(sp),cut(fx),cut(flo),cut(op),cut(fa)
-    infl=[f for f in flo if f['category']!='2'];outfl=[f for f in flo if f['category']=='2'];hasout=bool(outfl)
+        kp=[(N[k]['x'],N[k]['z']) for k in N if N[k]['o']==0.0]
+        nearo=lambda r:min((math.hypot(ctr(r)[0]-x,ctr(r)[1]-z) for x,z in kp),default=999)<20
+        sp=[r for r in sp if r.get('_f')!='0' or nearo(r)];fx=[r for r in fx if r.get('_f')!='0' or nearo(r)];flo=[r for r in flo if r['category']!='2'];fa=[r for r in fa if r.get('_f')!='0' or nearo(r)]
+    infl=[f for f in flo if f['category']!='2'];outfl=[f for f in flo if f['category']=='2'];hasout=bool(outfl) or lv['key']=='1F'
     xs=[q[0] for r in sp+flo for g in r['R'] for q in g];zs=[q[1] for r in sp+flo for g in r['R'] for q in g]
     xs+=[n['x'] for n in N.values() if n['o'] in ords];zs+=[n['z'] for n in N.values() if n['o'] in ords]
     box=(math.floor(min(xs))-4,math.floor(min(zs))-4,math.ceil(max(xs))+4,math.ceil(max(zs))+4)
@@ -318,7 +342,15 @@ def build(lv):
     if hasout:FO=FO|(ND&(1-MIN));FLR=FLR|(ND&MIN)
     else:FLR=FLR|ND
     GD=None
-    if lv['key']=='1F':GD=((1-PIT)&(1-FLR)&(1-FO)&(1-GFL)&(1-MIN)).astype(np.uint8)   # 1층 바깥 지면(아스팔트)
+    if lv['key']=='1F':   # 출구 둘레 반지름 5m만 포장(그 밖 지상은 없앰)
+        D5=np.zeros_like(MW)
+        for (x,z),o_ in zip(NODES,outn):
+            if not o_:continue
+            i0=int((x-G.x0)/G.C);j0=int((z-G.z0)/G.C);r_=int(5/G.C)
+            for dj in range(-r_,r_+1):
+                for di in range(-r_,r_+1):
+                    if di*di+dj*dj<=r_*r_ and 0<=i0+di<G.NX and 0<=j0+dj<G.NZ:D5[j0+dj,i0+di]=1
+        FO=(FO|(D5&(1-PIT)&(1-MIN)&(1-FLR)&(1-GFL))).astype(np.uint8)
     ingate=[1 if at(GFL,x,z) else 0 for x,z in NODES]
     lv['ingate']=ingate
     L=[{'k':'meta','key':lv['key'],'ko':lv['ko'],'jp':lv['jp'],'box':list(box),'lat0':LAT0,'lon0':LON0,'out':hasout,'el':lv['el'],'hc':lv['hc'],'els':EL}]

@@ -76,7 +76,7 @@ html,body{touch-action:manipulation;margin:0;height:100%;overflow:hidden;backgro
 <div id="err"><div class="card"><b>3D 화면을 켤 수 없어요</b><br>이 기기나 브라우저에서 WebGL을 쓸 수 없어요. 다른 브라우저로 열어 보세요.</div></div>
 <div id="load">신주쿠역 로드뷰를 불러오는 중…</div>
 <script>
-{const V='?v=20261220a';const msg=s=>{const e=document.getElementById('load');if(e)e.textContent=s};
+{const V='?v=20261220b';const msg=s=>{const e=document.getElementById('load');if(e)e.textContent=s};
  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+V;s.onload=ok;s.onerror=()=>no(new Error(src));document.body.appendChild(s)});
  // V: 새 버전을 올릴 때마다 바꿔서 휴대폰에 남은 옛 파일 대신 새 파일을 받게 함
  const get=async(url,show,cb)=>{const r=await fetch(url+V);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!r.body.getReader)return r.text();

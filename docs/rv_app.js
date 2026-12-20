@@ -55,8 +55,8 @@ function drawDir(c,items,w,h,title){c.fillStyle='#24282c';c.fillRect(0,0,w,h);c.
   c.textAlign='left';c.fillStyle=it.type==='exit'?'#ffd400':'#fff';const lb=it.ko||it.jp;if(it.ko&&it.ko!==it.jp){fit(c,lb,IW-(tx-x0)-8,30,'700');c.fillText(lb,tx,34);c.fillStyle='#b9c1c9';fit(c,it.jp,IW-(tx-x0)-8,17,'500');c.fillText(it.jp,tx+1,62)}else{fit(c,lb,IW-(tx-x0)-8,36,'700');c.fillText(lb,tx,40)}
   c.font='500 19px '+sans;c.fillStyle='#c9d0d6';c.fillText(it.en,x0+60,78)})}
 function drawEnd(c,t,lb,w,h){const col=RM.ENDC[t]||'#888';c.fillStyle=col;rr(c,0,0,w,h,12);c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(42,h/2,26,0,7);c.fill();
- c.fillStyle=col;c.font='800 34px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText(t==='x'?'⇅':t==='g'?'!':t==='b'?'⌂':t==='e'?'✕':'…',42,h/2+2);
- c.fillStyle='#fff';c.textAlign='left';fit(c,lb,w-90,32,'800');c.fillText(lb,80,h/2+1)}
+ c.fillStyle=col;c.font='800 34px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText(t==='o'?'出':t==='x'?'⇅':t==='g'?'!':t==='b'?'⌂':t==='e'?'✕':'…',42,h/2+2);
+ c.fillStyle=t==='o'?'#1b1b1b':'#fff';c.textAlign='left';fit(c,lb,w-90,32,'800');c.fillText(lb,80,h/2+1)}
 function drawText(c,t,w,h){const [ko,sub]=koText(t);c.fillStyle='#22262b';rr(c,0,0,w,h,6);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
  if(sub&&sub!==ko){fit(c,ko,w-20,40,'700');c.fillText(ko,w/2,h*0.36);c.fillStyle='#b9c1c9';fit(c,sub,w-24,22,'500');c.fillText(sub,w/2,h*0.78)}else{fit(c,ko,w-20,Math.round(h*0.62),'700');c.fillText(ko,w/2,h/2+1)}}
 function drawIcon(c,k,w,h){c.fillStyle='#ffffff';rr(c,0,0,w,h,10);c.fill();
@@ -146,7 +146,12 @@ void main(){vec3 c=vC.rgb;float m=vC.a;vec3 n=normalize(vN);vec3 V=uEye-vP;if(do
  else if(m<9.5){vec2 t=vP.xz/0.5;c*=0.95+0.06*h21(floor(t));c*=mix(0.86,1.0,ln(t.x,0.03)*ln(t.y,0.03));}
  else if(m<10.5){e=1.0;}
  else if(m<11.5){gl_FragColor=vec4(uFog,1.0);return;}
- else{float f=ln(vU.x/1.5,0.02);float fl=step(0.93,fract(vU.y/4.0));c=mix(vec3(0.25,0.28,0.31),c*(0.82+0.3*smoothstep(0.0,12.0,vU.y)),f*(1.0-fl));e=0.12;}
+ else if(m<12.5){float f=ln(vU.x/1.5,0.02);float fl=step(0.93,fract(vU.y/4.0));c=mix(vec3(0.25,0.28,0.31),c*(0.82+0.3*smoothstep(0.0,12.0,vU.y)),f*(1.0-fl));e=0.12;}
+ else if(m<13.5){vec2 t=vP.xz/0.6;c*=0.95+0.06*h21(floor(t));c*=mix(0.86,1.0,ln(t.x,0.03)*ln(t.y,0.03));vec2 q=abs(fract(vP.xz/1.2)-0.5);if(q.x+q.y>0.82)c=vec3(0.36,0.38,0.40);}
+ else if(m<14.5){vec2 t=vP.xz/0.6;vec2 g=floor(t);c*=0.95+0.06*h21(g);c*=mix(0.86,1.0,ln(t.x,0.03)*ln(t.y,0.03));if(mod(g.x,4.0)<1.0&&mod(g.y,4.0)<1.0)c=vec3(0.33,0.33,0.34);}
+ else if(m<15.5){vec2 r=vec2(vP.x+vP.z,vP.x-vP.z)/1.6;vec2 g=floor(r);c*=mix(0.88,1.0,mod(g.x+g.y,2.0));c*=mix(0.88,1.0,ln(r.x,0.02)*ln(r.y,0.02));}
+ else if(m<16.5){float row=floor(vU.y/0.075);float x=vU.x/0.24+0.5*mod(row,2.0);c*=0.9+0.16*h21(vec2(floor(x),row));c*=mix(0.62,1.0,ln(x,0.05)*ln(vU.y/0.075,0.12));}
+ else{float s=floor(vU.x/2.4);vec3 a=0.5+0.5*cos(6.2831*(vec3(0.0,0.33,0.67)+h21(vec2(s,3.0))));c=mix(c,a,0.55)*(0.85+0.15*ln(vU.x/2.4,0.01));e=0.85;}
  float L=0.64+0.24*max(n.y,0.0)+0.07*n.x+0.04*n.z-0.08*max(-n.y,0.0);
  if(abs(n.y)<0.5)L*=0.74+0.26*smoothstep(0.0,0.8,vP.y)-0.06*smoothstep(2.6,3.4,vP.y);
  vec3 col=c*(L*(1.0-e)+e*1.12);
@@ -348,7 +353,7 @@ function drawMini(){const P=PLAN[st.lv];if(!P)return;const v=mview();mx.setTrans
  mx.save();mx.translate(mW/2,mH/2);mx.scale(v.s/PPM,v.s/PPM);mx.translate(-(v.cx-v.b[0])*PPM,-(v.cz-v.b[1])*PPM);mx.drawImage(P.cv,0,0);mx.restore();
  const px=mW/2+(st.px-v.cx)*v.s,pz=mH/2+(st.pz-v.cz)*v.s,hf=st.hfov/2;mx.fillStyle='rgba(29,116,232,.25)';mx.beginPath();mx.moveTo(px,pz);mx.arc(px,pz,big?30:26,st.yaw-Math.PI/2-hf,st.yaw-Math.PI/2+hf);mx.closePath();mx.fill();
  for(const [i,t] of (ENDL[LEV[st.lv]]||[])){const ex=mW/2+(N[i][0]-v.cx)*v.s,ez=mH/2+(N[i][1]-v.cz)*v.s;if(ex<-5||ez<-5||ex>mW+5||ez>mH+5)continue;mx.fillStyle=RM.ENDC[t];mx.strokeStyle='#fff';mx.lineWidth=1.2;mx.beginPath();mx.arc(ex,ez,big?4.2:3,0,7);mx.fill();mx.stroke()}
- if(big){const LG=[['x','다른 층'],['g','개찰 안'],['b','건물 입구'],['e','지도 끝'],['d','자료 끝']];mx.fillStyle='rgba(255,255,255,.92)';mx.fillRect(6,mH-24,mW-12,18);mx.font='600 10px '+sans;mx.textAlign='left';mx.textBaseline='middle';let lx=12;
+ if(big){const LG=[['o','출구'],['x','다른 층'],['g','개찰 안'],['b','건물 입구'],['e','지도 끝'],['d','자료 끝']];mx.fillStyle='rgba(255,255,255,.92)';mx.fillRect(6,mH-24,mW-12,18);mx.font='600 10px '+sans;mx.textAlign='left';mx.textBaseline='middle';let lx=12;
   for(const [t,l] of LG){mx.fillStyle=RM.ENDC[t];mx.beginPath();mx.arc(lx+4,mH-15,4,0,7);mx.fill();mx.fillStyle='#333';mx.fillText(l,lx+11,mH-15);lx+=mx.measureText(l).width+22}}
  mx.fillStyle='#1d74e8';mx.strokeStyle='#fff';mx.lineWidth=2;mx.beginPath();mx.arc(px,pz,5.5,0,7);mx.fill();mx.stroke();
  mx.fillStyle='rgba(18,22,27,.75)';mx.fillRect(4,4,30,18);mx.fillStyle='#fff';mx.font='700 12px '+sans;mx.textAlign='center';mx.textBaseline='middle';mx.fillText(LEV[st.lv],19,13)}

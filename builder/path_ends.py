@@ -20,6 +20,29 @@ def dseg(x, z, p):
         t = max(0, min(1, ((x-x0)*vx+(z-z0)*vz)/L2)); best = min(best, math.hypot(x0+vx*t-x, z0+vz*t-z))
     return best
 ENDS = []; stat = collections.Counter()
+# 1층 바깥으로 나온 곳: 가까운(가로 25m) 출구 번호를 크게 표시 → 제대로 나왔는지 확인용
+EXP = []
+for p in net['poi']:
+    if p[0] in ('exit', 'exitx'):
+        q = net['nodes'][p[2]][p[3]]; EXP.append((q[0], q[1], p[1], p[0] == 'exitx', p[2]))
+EXK = KO.get('exit', {})
+OUTMARK = {}
+N1 = net['nodes'].get('1F', [])
+adj1 = collections.defaultdict(list)
+for a, b in net['links'].get('1F', []): adj1[a].append(b); adj1[b].append(a)
+for i, p in enumerate(N1):
+    if not p[3]: continue
+    if not (('1F', i) in cross or any(not N1[j][3] for j in adj1[i])): continue   # 지하·건물에서 올라온 곳
+    best = min(((math.hypot(p[0]-x, p[1]-z), n, c, lv_, x, z) for x, z, n, c, lv_ in EXP), default=(99, '', False, '', 0, 0))
+    if best[0] > 25: continue
+    n = EXK.get(best[1], best[1]); num = best[1].isdigit(); lv_, ex, ez = best[3], best[4], best[5]
+    if lv_ == 'B2': lb = ('서브나드 %s번 출구' % n) if num else ('메트로 %s 출구' % n)
+    elif num and ez > 240: lb = '도에이 %s번 출구' % n
+    elif num and ex < -60: lb = '서쪽 광장 %s번 계단' % n
+    else: lb = ('%s번 출구' % n) if num else ('%s 출구' % n)
+    lb += ' (폐쇄)' if best[2] else ''
+    if any(v == lb and math.hypot(N1[j][0]-p[0], N1[j][1]-p[1]) < 15 for j, v in OUTMARK.items()): continue
+    OUTMARK[i] = lb
 for k in LV:
     path = os.path.join(D, 'lv_%s.json' % k); L = [r for r in json.load(open(path)) if r['k'] != 'end']
     rooms = [r for r in L if r['k'] == 'room']
@@ -27,6 +50,7 @@ for k in LV:
     N = net['nodes'][k]; adj = collections.defaultdict(list)
     for a, b in net['links'][k]: adj[a].append(b); adj[b].append(a)
     for i, p in enumerate(N):
+        if k == '1F' and i in OUTMARK: continue
         if len(adj[i]) > 1 or (k, i) in exits: continue
         x, z = p[0], p[1]
         if adj[i]:
@@ -52,6 +76,13 @@ for k in LV:
         stat[kind] += 1
         L.append({'k': 'end', 't': kind, 'lb': lb, 'x': round(x, 2), 'z': round(z, 2), 'fx': round(fx, 3), 'fz': round(fz, 3)})
         ENDS.append([k, i, kind, lb])
+    if k == '1F':
+        for i, lb in OUTMARK.items():
+            p = N[i]; ds = [j for j in adj[i]]; fx, fz = (0.0, -1.0)
+            if ds:
+                q = N[ds[0]]; dl = math.hypot(p[0]-q[0], p[1]-q[1]) or 1; fx, fz = (p[0]-q[0])/dl, (p[1]-q[1])/dl
+            L.append({'k': 'end', 't': 'o', 'lb': lb, 'x': round(p[0], 2), 'z': round(p[1], 2), 'fx': round(fx, 3), 'fz': round(fz, 3)})
+            ENDS.append([k, i, 'o', lb]); stat['o'] += 1
     json.dump(L, open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
 net['ends'] = ENDS
 json.dump(net, open(os.path.join(D, 'net.json'), 'w'), ensure_ascii=False, separators=(',', ':'))

@@ -94,7 +94,20 @@ const SHOP=new Set(['B001']),WCC={B007:'wcm',B008:'wcf',B010:'wc',B011:'wcx',B01
 // 개찰기 윗면 색: 가까운(15m 안) 이름 붙은 개찰의 운영사 색
 function gateOp(lk,n){if(lk==='B2'&&(n==='西改札'||n==='東改札'))return 'M';if(lk==='B3'||/大江戸|小滝橋|ＪＲ新宿駅方面/.test(n))return 'E';if(lk==='2F'&&n==='中央改札')return 'S';
  if(/^西口(地上|地下)改札$|南札口/.test(n))return 'O';if(/^京王|新都心口|広場口|ルミネ口/.test(n))return 'K';return n?'J':''}
-const ENDC={x:'#1d74e8',g:'#f08a00',b:'#5b6168',e:'#d93a3a',d:'#7a5ccf'};
+// 구역별 실제 색(위키미디어 공용 사진에서 뽑은 색을 재질 밝기에 맞게 보정). 재질: 1 타일, 9 석재, 13 마름모 박힘, 14 사각 박힘, 15 사선 줄무늬, 16 벽돌, 8 금속
+const ZP=[
+ {n:'JR',f:'#cfccc4',fm:1,w:'#e8e6e1',k:'#e6e4df',km:8,c:'#ecebe7'},
+ {n:'동서 자유통로',f:'#d9c9bb',fm:15,w:'#efeeeb',k:'#efeeeb',km:8,c:'#e4e2dd',led:1},
+ {n:'게이오 역',f:'#ddd6c8',fm:13,w:'#edecea',k:'#b3262a',km:0,c:'#eceae6'},
+ {n:'게이오 몰',f:'#d6d4cf',fm:13,w:'#e6e4e0',k:'#e2e0db',km:8,c:'#ecebe8'},
+ {n:'오다큐 에이스',f:'#d9c8a3',fm:14,w:'#e6dccb',k:'#8b5a3c',km:16,c:'#efe8da'},
+ {n:'루미네',f:'#e2ddd3',fm:1,w:'#ece8e1',k:'#e9e5de',km:8,c:'#f0eee9'},
+ {n:'메트로 프롬나드',f:'#e8e9e5',fm:13,w:'#eeeeeb',k:'#2d3136',km:0,c:'#d8d7d1'},
+ {n:'서브나드',f:'#e2d5bd',fm:14,w:'#ebe2d2',k:'#e6dccb',km:8,c:'#eeeae0'},
+ {n:'오에도선',f:'#bdbdb7',fm:1,w:'#b9bab7',k:'#a9aba8',km:0,c:'#c9c9c4',acc:'#b6007a'},
+ {n:'바스타·남쪽 신관',f:'#bcbbb6',fm:9,w:'#c8cccd',k:'#ced2d4',km:8,c:'#e4e4e2'}].map(z=>Object.assign({},z,{f:hx(z.f),w:hx(z.w),k:hx(z.k),c:hx(z.c),acc:z.acc?hx(z.acc):null}));
+const zp=i=>ZP[i]||ZP[0];
+const ENDC={o:'#ffc400',x:'#1d74e8',g:'#f08a00',b:'#5b6168',e:'#d93a3a',d:'#7a5ccf'};
 const OPC={J:'#2e9a5a',M:'#e0464a',E:'#b6007a',S:'#2f5fb3',O:'#1e8fd6',K:'#c8237c'};
 function gateCol(S,x,z){let b='',bd=225;for(const o of (S.opens||[])){if(!o[4])continue;const d=((o[0]+o[2])/2-x)**2+((o[1]+o[3])/2-z)**2;if(d<bd){bd=d;b=o[4]}}
  const op=gateOp(S.key,b)||(S.key==='B2'?'M':S.key==='B3'?'E':'J');return OPC[op]}
@@ -105,8 +118,8 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
   for(let i=0;i+2<t.length;i+=3)for(const k of [t[i],t[i+1],t[i+2]])mb.v(p[2*k],road?0.006:0.004,p[2*k+1],up,fc,road?0:1,p[2*k],p[2*k+1]);
   if(road){for(const e of o.e)if(e[4]==='front'){mb.wall(e[0],e[1],e[2],e[3],0,1.1,COL.metal,8)}}
   else{const dn=[0,-1,0];for(let i=0;i+2<t.length;i+=3)for(const k of [t[i],t[i+1],t[i+2]])mb.v(p[2*k],HC+0.01,p[2*k+1],dn,COL.ceil,2,p[2*k],p[2*k+1])}}
- for(const r of S.gf)mb.hq(r[0],r[1],r[2],r[3],0,COL.gfloor,9);
- for(const r of S.fl)mb.hq(r[0],r[1],r[2],r[3],0,COL.floor,1);
+ for(const r of S.gf)mb.hq(r[0],r[1],r[2],r[3],0,r[4]===undefined?COL.gfloor:zp(r[4]).f.map(v=>v*1.02),9);
+ for(const r of S.fl){const P=zp(r[4]);mb.hq(r[0],r[1],r[2],r[3],0,P.f,P.fm)}
  for(const r of S.fo)mb.hq(r[0],r[1],r[2],r[3],0,COL.pave,9);
  for(const r of (S.gd||[]))mb.hq(r[0],r[1],r[2],r[3],-0.02,COL.asph,0);   // 1층 바깥 지면(검수 C10)
  // 바깥 보행로: 폭 3.2m 띠 + 꺾이는 곳 둥근 판
@@ -114,11 +127,13 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
  for(const p of S.paths){for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3],L=Math.hypot(bx-ax,bz-az);if(L<0.05)continue;const nx=-(bz-az)/L*PW,nz=(bx-ax)/L*PW;
    mb.q([[ax+nx,0.002,az+nz],[bx+nx,0.002,bz+nz],[bx-nx,0.002,bz-nz],[ax-nx,0.002,az-nz]],up,COL.pave,9,[[0,0],[1,0],[1,1],[0,1]])}
   for(let i=0;i<p.length;i+=2)disc(p[i],p[i+1])}
- for(const r of S.ce)mb.hq(r[0],r[1],r[2],r[3],HC,COL.ceil,2);
- for(const w of S.walls){const [ax,az,bx,bz,k]=w,L=Math.hypot(bx-ax,bz-az);
-  if(k==='wall')mb.wall(ax,az,bx,bz,0,HC,COL.wall,3);
-  else if(k==='fence'){mb.wall(ax,az,bx,bz,0,1.1,COL.metal,8);mb.wall(ax,az,bx,bz,2.5,HC,COL.wall,3)}
-  else if(k==='door'){mb.wall(ax,az,bx,bz,2.3,HC,COL.wall,3)}
+ for(const r of S.ce)mb.hq(r[0],r[1],r[2],r[3],HC,zp(r[4]).c,2);
+ for(const w of S.walls){const [ax,az,bx,bz,k]=w,L=Math.hypot(bx-ax,bz-az),P=zp(w[5]);
+  if(k==='wall'){mb.wall(ax,az,bx,bz,0,HC,P.w,3);
+   if(P.led&&L>12){const nx=-(bz-az)/L*0.03,nz=(bx-ax)/L*0.03;for(const s of [1,-1])mb.wall(ax+nx*s,az+nz*s,bx+nx*s,bz+nz*s,0.9,2.6,hx('#4d6fb0'),18)}   // 자유통로 대형 LED 광고벽(SHINJUKU WALL 456)
+   if(P.acc&&L>4){const nx=-(bz-az)/L*0.025,nz=(bx-ax)/L*0.025;for(const s of [1,-1])mb.wall(ax+nx*s,az+nz*s,bx+nx*s,bz+nz*s,2.2,2.32,P.acc,0)}}   // 오에도선 자주색 띠
+  else if(k==='fence'){mb.wall(ax,az,bx,bz,0,1.1,COL.metal,8);mb.wall(ax,az,bx,bz,2.5,HC,P.w,3)}
+  else if(k==='door'){mb.wall(ax,az,bx,bz,2.3,HC,P.w,3)}
   else if(k==='facade')mb.wall(ax,az,bx,bz,0,fh,COL.facade,12);
   else if(k==='fdoor'){mb.wall(ax,az,bx,bz,2.6,fh,COL.facade,12,0,0);mb.wall(ax,az,bx,bz,2.45,2.6,COL.dark,0)}
   else if(k==='gate'){mb.wall(ax,az,bx,bz,2.5,HC,COL.dark,0);
@@ -145,8 +160,9 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
    signs.push({kind:'icon',key,x:mx+nx*0.04,z:mz+nz*0.04,y:front?2.8:2.75,nx,nz,w:wide,h:0.45})}}
  // 길이 끝나는 곳 표시: 바닥 원 + 이유 간판(파랑 다른 층 / 주황 개찰 안 / 회색 건물 입구 / 빨강 지도 끝 / 보라 자료 끝)
  for(const o of (S.ends||[])){const c=hx(ENDC[o.t]||'#888'),up=[0,1,0],R=1.05;for(let i=0;i<8;i++){const a0=i*Math.PI/4,a1=(i+1)*Math.PI/4;mb.v(o.x,0.03,o.z,up,c,10,0,0);mb.v(o.x+Math.cos(a1)*R,0.03,o.z+Math.sin(a1)*R,up,c,10,0,0);mb.v(o.x+Math.cos(a0)*R,0.03,o.z+Math.sin(a0)*R,up,c,10,0,0)}
-  const nx=-(o.fx||0),nz=-(o.fz||1);if(o.t!=='x')mb.box(o.x+o.fx*0.15,o.z+o.fz*0.15,-nz,nx,0.07,0.07,0,2.3,COL.metal,8,COL.metal);
-  signs.push({kind:'text',key:'e:'+o.t+'|'+o.lb,x:o.x+nx*0.1,z:o.z+nz*0.1,y:o.t==='x'?2.8:2.5,nx,nz,w:3.6,h:0.56})}
+  const nx=-(o.fx||0),nz=-(o.fz||1);if(o.t!=='x'&&o.t!=='o')mb.box(o.x+o.fx*0.15,o.z+o.fz*0.15,-nz,nx,0.07,0.07,0,2.3,COL.metal,8,COL.metal);
+  const big_=o.t==='o';if(big_){mb.box(o.x,o.z,-nz,nx,0.12,0.12,0,3.6,hx('#3a3f45'),8,hx('#3a3f45'));signs.push({kind:'text',key:'e:'+o.t+'|'+o.lb,x:o.x-nx*0.08,z:o.z-nz*0.08,y:3.3,nx:-nx,nz:-nz,w:4.2,h:0.9})}
+  signs.push({kind:'text',key:'e:'+o.t+'|'+o.lb,x:o.x+nx*0.1,z:o.z+nz*0.1,y:big_?3.3:o.t==='x'?2.8:2.5,nx,nz,w:big_?4.2:3.6,h:big_?0.9:0.56})}
  for(const o of (S.tf||[])){const f=[o.fx||0,o.fz||1],rx=-f[1],rz=f[0],x=o.x,z=o.z,pole=()=>mb.box(x,z,rx,rz,0.08,0.08,0,2.45,COL.metal,8,COL.metal);
   const sg=(key,y,w,h)=>signs.push({kind:key.startsWith('t:')?'text':'icon',key,x:x+f[0]*0.36,z:z+f[1]*0.36,y,nx:f[0],nz:f[1],w,h});
   // 사진 참고 간단 모델: 앞면이 통로(f) 쪽. B(가로 중심, 가로 길이, 앞에서 깊이 d0~d1, 높이 y0~y1, 색, 재질, 윗면 색)
@@ -176,7 +192,7 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
   case 'baby':case 'rest':pole();sg(o.t,2.55,1.15,0.34);break;
   case 'bus':pole();sg('b:'+o.n,2.55,0.9,0.45);break;
   default:if(o.n){pole();sg('t:'+o.n,2.6,3.0,0.32)}}}
- for(const o of S.cols){const p=o.p,n=p.length/2;let u=0;for(let i=0;i<n;i++){const j=(i+1)%n;mb.wall(p[2*i],p[2*i+1],p[2*j],p[2*j+1],0,HC,COL.col,8,u);u+=Math.hypot(p[2*j]-p[2*i],p[2*j+1]-p[2*i+1])}}
+ for(const o of S.cols){const p=o.p,n=p.length/2;let u=0;for(let i=0;i<n;i++){const j=(i+1)%n;mb.wall(p[2*i],p[2*i+1],p[2*j],p[2*j+1],0,HC,zp(o.z).k,zp(o.z).km,u);u+=Math.hypot(p[2*j]-p[2*i],p[2*j+1]-p[2*i+1])}}
  for(const v of S.vert){if(v[0]==='v'){elevator(mb,v,S,signs);continue}
   if(v[7]<0)stairsDown(mb,v,S);else stairs(mb,v,S);
   if(v[7]>0&&v[10]&&!v[12]){const [k,cx,cz,ux,uz,L]=v;signs.push({kind:'exit',key:v[10],x:cx-ux*(L/2-0.05),z:cz-uz*(L/2-0.05),y:2.85,nx:-ux,nz:-uz,w:1.15,h:0.42})}
@@ -184,8 +200,8 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
   if(v[7]<0&&v[10]&&v[12]){const [k,cx,cz,ux,uz,L]=v;signs.push({kind:'exit',key:v[10],x:cx-ux*(L/2+0.32),z:cz-uz*(L/2+0.32),y:2.3,nx:-ux,nz:-uz,w:1.15,h:0.36})}}
  return {data:new Float32Array(mb.a),count:mb.a.length/12,signs}}
 function assemble(arr){const S={fl:[],fo:[],paths:[],gf:[],ce:[],rooms:[],cols:[],walls:[],opens:[],vert:[],fac:[],nodes:[],zone:[],links:[]};
- for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'gd':(S.gd=S.gd||[]).push(r.r);break;case 'end':(S.ends=S.ends||[]).push(r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.r);break;case 'ce':S.ce.push(r.r);break;
-  case 'room':S.rooms.push(r);break;case 'col':S.cols.push(r);break;case 'wall':S.walls.push(r.w);break;case 'open':S.opens.push(r.o);break;case 'vert':S.vert.push(r.v);break;case 'fac':S.fac.push(r);break;
+ for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'gd':(S.gd=S.gd||[]).push(r.r);break;case 'end':(S.ends=S.ends||[]).push(r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;case 'ce':S.ce.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;
+  case 'room':S.rooms.push(r);break;case 'col':S.cols.push(r);break;case 'wall':S.walls.push(r.z!==undefined?r.w.slice(0,5).concat([r.z]):r.w);break;case 'open':S.opens.push(r.o);break;case 'vert':S.vert.push(r.v);break;case 'fac':S.fac.push(r);break;
   case 'node':S.nodes.push([r.x,r.z]);S.zone.push(r.zone);break;case 'link':S.links.push([r.a,r.b]);break}}return S}
-G.RVMESH={ENDC,build,HC,COL,pip,walkable,hx,MB,assemble,FH};
+G.RVMESH={ZP,ENDC,build,HC,COL,pip,walkable,hx,MB,assemble,FH};
 })(typeof window!=='undefined'?window:globalThis);
