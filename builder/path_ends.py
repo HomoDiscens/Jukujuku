@@ -5,6 +5,7 @@ D = sys.argv[1]
 net = json.load(open(os.path.join(D, 'net.json')))
 KO = net.get('ko', {}); SHOP = KO.get('shop', {})
 LV = [l['key'] for l in net['levels']]; EL = {l['key']: l.get('el', 0) for l in net['levels']}
+BTN = {l['key']: '승강장 '+l['btn'] for l in net['levels'] if l.get('btn')}
 CX0, CZ0, RCUT = -55.0, 79.3, 250.0
 TT = {6: '계단', 5: '에스컬레이터', 4: '엘리베이터', 1: '경사로'}
 cross = collections.defaultdict(list)
@@ -52,17 +53,18 @@ for k in LV:
     for i, p in enumerate(N):
         if k == '1F' and i in OUTMARK: continue
         if len(adj[i]) > 1 or (k, i) in exits: continue
+        if str(p[2]).startswith('pf:'): continue   # 승강장·개찰 안 새 길의 끝(승강장 끝 등)은 표시하지 않음
         x, z = p[0], p[1]
         if adj[i]:
             q = N[adj[i][0]]; dx, dz = x-q[0], z-q[1]; dl = math.hypot(dx, dz) or 1; fx, fz = dx/dl, dz/dl
         else: fx, fz = 0.0, -1.0
         if (k, i) in cross:
             t, to = cross[(k, i)][0]; up = EL.get(to, 0) > EL.get(k, 0)
-            kind, lb = 'x', '%s %s %s' % (TT.get(t, '통로'), '↑' if up else '↓', to)
+            kind, lb = 'x', '%s %s %s' % (TT.get(t, '통로'), '↑' if up else '↓', BTN.get(to, to))
         elif len(p) > 4 and p[4]:
             kind, lb = 'g', '개찰 안 · 승강장 자료 없음'
         elif any(math.hypot(x-(o[0]+o[2])/2, z-(o[1]+o[3])/2) < 8 for o in gates):
-            kind, lb = 'g', '개찰구 너머 · 승강장 자료 없음'
+            kind, lb = 'g', ('고속버스 승차장 쪽 · 안쪽 자료 없음' if 'バスタ' in str(p[2]) else '개찰구 너머 · 안쪽 통로 자료 없음')
         else:
             near = min(((dseg(x, z, r['p']), r) for r in rooms), key=lambda t: t[0], default=(99, None))
             if near[0] < 3:

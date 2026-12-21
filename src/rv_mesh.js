@@ -6,7 +6,7 @@ function hx(s){return [parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/2
 function h1(n){n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n)}
 const COL={floor:hx('#cdc8be'),gfloor:hx('#d8cfc2'),ceil:hx('#eeece8'),wall:hx('#e3e0d9'),wc:hx('#d3dde2'),col:hx('#d9dbde'),
  dark:hx('#2b2f33'),metal:hx('#b9bfc7'),gate:hx('#cfd3d9'),gtop:hx('#2f6fd6'),tread:hx('#c2bcb0'),esc:hx('#4a4d52'),rail:hx('#151515'),
- glow:hx('#f4f8ff'),fog:hx('#c9cdd2'),door:hx('#9aa3ad'),pave:hx('#bdb7ab'),asph:hx('#5f6368'),facade:hx('#8fa3b5'),canopy:hx('#5c6670')};
+ glow:hx('#f4f8ff'),fog:hx('#c9cdd2'),door:hx('#9aa3ad'),pave:hx('#bdb7ab'),asph:hx('#5f6368'),facade:hx('#8fa3b5'),canopy:hx('#5c6670'),plat:hx('#c9c7c0'),ugwall:hx('#dcdad4')};
 const FH=20;  // 건물 겉벽 높이(m)
 const BAND=['#d9332e','#1f4f9c','#2f8f4e','#f2a516','#1d1d1f','#f4f4f2','#8c3fa8','#0d8fb0','#e8662a','#6b4a2b'].map(hx);
 const GLASS=['#f6e7c8','#eef3f8','#f3dcc8','#e9f1e2','#f8efe0','#f0e6f2'].map(hx);
@@ -193,6 +193,24 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
   case 'bus':pole();sg('b:'+o.n,2.55,0.9,0.45);break;
   default:if(o.n){pole();sg('t:'+o.n,2.6,3.0,0.32)}}}
  for(const o of S.cols){const p=o.p,n=p.length/2;let u=0;for(let i=0;i<n;i++){const j=(i+1)%n;mb.wall(p[2*i],p[2*i+1],p[2*j],p[2*j+1],0,HC,zp(o.z).k,zp(o.z).km,u);u+=Math.hypot(p[2*j]-p[2*i],p[2*j+1]-p[2*i+1])}}
+ // ── 승강장·선로·열차·번선 안내판 (OpenStreetMap 바탕, platforms.py) ──
+ const PT=(p,t,y,c,m,dn)=>{const n=[0,dn?-1:1,0];for(const j of t)mb.v(p[2*j],y,p[2*j+1],n,c,m,p[2*j],p[2*j+1])};
+ for(const r of S.poly||[])PT(r.p,r.t,r.y==='hc'?HC:r.y,hx(r.c),r.m||0,r.dn);
+ for(const r of S.pwall||[]){const w=r.w;mb.wall(w[0],w[1],w[2],w[3],r.y0||0,r.y1==='hc'?HC:Math.min(r.y1,HC),COL.ugwall,3)}
+ for(const r of S.plat||[]){const h=r.h||1.1;PT(r.p,r.t,0,COL.plat,9);PT(r.wp,r.wt,0.006,hx('#f4f4f0'),0);PT(r.tp,r.tt,0.009,hx('#efc21a'),19);
+  for(const ring of r.r){let u=0;for(let i=0;i+3<ring.length;i+=2){const ax=ring[i],az=ring[i+1],bx=ring[i+2],bz=ring[i+3];mb.wall(ax,az,bx,bz,-h,0,hx('#a3a29c'),0,u);u+=Math.hypot(bx-ax,bz-az)}}}
+ for(const r of S.trk||[]){const p=r.p,y=r.y,g=(r.g||1.067)/2+0.035;let u=0;
+  for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3],L=Math.hypot(bx-ax,bz-az);if(L<0.02)continue;const ux=(bx-ax)/L,uz=(bz-az)/L,vx=-uz,vz=ux,B=1.5;
+   mb.q([[ax+vx*B,y+0.03,az+vz*B],[bx+vx*B,y+0.03,bz+vz*B],[bx-vx*B,y+0.03,bz-vz*B],[ax-vx*B,y+0.03,az-vz*B]],[0,1,0],hx('#756e63'),20,[[u,B],[u+L,B],[u+L,-B],[u,-B]]);
+   for(const s of [1,-1])mb.box((ax+bx)/2+vx*g*s,(az+bz)/2+vz*g*s,ux,uz,L+0.02,0.07,y+0.03,y+0.2,hx('#77797c'),8,hx('#d3d7da'));u+=L}}
+ for(const r of S.train||[]){const p=r.p,y=r.y,cl=r.car||20,W=r.w||2.95,body=hx(r.b),st=hx(r.s),cum=[0];
+  for(let i=2;i<p.length;i+=2)cum.push(cum[cum.length-1]+Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]));const tot=cum[cum.length-1];
+  const at=s=>{let i=1;while(i<cum.length-1&&cum[i]<s)i++;const t=Math.max(0,Math.min(1,(s-cum[i-1])/((cum[i]-cum[i-1])||1)));return [p[2*i-2]+(p[2*i]-p[2*i-2])*t,p[2*i-1]+(p[2*i+1]-p[2*i-1])*t]};
+  for(let s0=0;s0+cl<=tot+0.01;s0+=cl){const A=at(s0+0.25),B=at(s0+cl-0.25),L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<1)continue;const ux=(B[0]-A[0])/L,uz=(B[1]-A[1])/L,cx=(A[0]+B[0])/2,cz=(A[1]+B[1])/2;
+   mb.box(cx,cz,ux,uz,L,W,y+1.0,y+3.7,body,21,hx('#9da3a8'));mb.box(cx,cz,ux,uz,L-0.02,W+0.03,y+1.55,y+1.78,st,0,false);
+   mb.box(cx,cz,ux,uz,L-2.5,W-0.7,y+0.35,y+1.0,hx('#2a2d31'),0,false)}}
+ for(const r of S.psign||[]){signs.push({kind:'text',key:r.key,x:r.x+r.nx*0.04,z:r.z+r.nz*0.04,y:S.out?3.05:2.72,nx:r.nx,nz:r.nz,w:2.9,h:0.58});
+  if(r.nx*r.nx>0)mb.box(r.x,r.z,1,0,0.04,0.04,S.out?3.34:3.01,HC,COL.metal,8,false)}
  for(const v of S.vert){if(v[0]==='v'){elevator(mb,v,S,signs);continue}
   if(v[7]<0)stairsDown(mb,v,S);else stairs(mb,v,S);
   if(v[7]>0&&v[10]&&!v[12]){const [k,cx,cz,ux,uz,L]=v;signs.push({kind:'exit',key:v[10],x:cx-ux*(L/2-0.05),z:cz-uz*(L/2-0.05),y:2.85,nx:-ux,nz:-uz,w:1.15,h:0.42})}
@@ -200,7 +218,7 @@ HC=S.hc||3.4;const mb=new MB(),signs=[];
   if(v[7]<0&&v[10]&&v[12]){const [k,cx,cz,ux,uz,L]=v;signs.push({kind:'exit',key:v[10],x:cx-ux*(L/2+0.32),z:cz-uz*(L/2+0.32),y:2.3,nx:-ux,nz:-uz,w:1.15,h:0.36})}}
  return {data:new Float32Array(mb.a),count:mb.a.length/12,signs}}
 function assemble(arr){const S={fl:[],fo:[],paths:[],gf:[],ce:[],rooms:[],cols:[],walls:[],opens:[],vert:[],fac:[],nodes:[],zone:[],links:[]};
- for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'gd':(S.gd=S.gd||[]).push(r.r);break;case 'end':(S.ends=S.ends||[]).push(r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;case 'ce':S.ce.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;
+ for(const r of arr){switch(r.k){case 'meta':S.key=r.key;S.ko=r.ko;S.jp=r.jp;S.box=r.box;S.lat0=r.lat0;S.lon0=r.lon0;S.out=!!r.out;S.el=r.el||0;S.hc=r.hc||3.4;S.els=r.els||{};S.btn=r.btn||'';break;case 'plat':(S.plat=S.plat||[]).push(r);break;case 'poly':(S.poly=S.poly||[]).push(r);break;case 'trk':(S.trk=S.trk||[]).push(r);break;case 'train':(S.train=S.train||[]).push(r);break;case 'psign':(S.psign=S.psign||[]).push(r);break;case 'pwall':(S.pwall=S.pwall||[]).push(r);break;case 'open2':(S.open2=S.open2||[]).push(r);break;case 'gd':(S.gd=S.gd||[]).push(r.r);break;case 'end':(S.ends=S.ends||[]).push(r);break;case 'tf':(S.tf=S.tf||[]).push(r);break;case 'fl':S.fl.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;case 'fo':S.fo.push(r.r);break;case 'path':S.paths.push(r.p);break;case 'gf':S.gf.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;case 'ce':S.ce.push(r.z!==undefined?r.r.concat([r.z]):r.r);break;
   case 'room':S.rooms.push(r);break;case 'col':S.cols.push(r);break;case 'wall':S.walls.push(r.z!==undefined?r.w.slice(0,5).concat([r.z]):r.w);break;case 'open':S.opens.push(r.o);break;case 'vert':S.vert.push(r.v);break;case 'fac':S.fac.push(r);break;
   case 'node':S.nodes.push([r.x,r.z]);S.zone.push(r.zone);break;case 'link':S.links.push([r.a,r.b]);break}}return S}
 G.RVMESH={ZP,ENDC,build,HC,COL,pip,walkable,hx,MB,assemble,FH};

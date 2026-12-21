@@ -1,0 +1,30 @@
+{
+ "승강장 위치·모양, 선로, 개찰 안 보행선·계단·엘리베이터": "OpenStreetMap © OpenStreetMap contributors (ODbL 1.0) — https://www.openstreetmap.org/copyright (2026-12-21 내려받음)",
+ "JR 개찰 안 통로·남쪽 콘코스 바닥": "국토교통성 「新宿駅周辺屋内地図データ」(2020) Shapefile — 층 외곽(Floor)에서 공간(Space)을 뺀 영역",
+ "번선·방면": "일본어 위키백과 「新宿駅」 のりば 표 (각 회사 구내도 출처 표기: JR東日本 駅構内図, 小田急 駅構内図, 京王 駅構内マップ, 東京都交通局 構内立体図, 東京メトロ)",
+ "깊이": "도에이 신주쿠선 신주쿠역 26.5m(도쿄도 교통국, 위키백과 경유), 오에도선 신주쿠역 36.6m(위키백과 「都営地下鉄大江戸線」 駅の深さ). 게이오선(지하 2층 상당)·마루노우치선(지하 2층)·신주쿠니시구치역(지하 4층)은 층수로 추정",
+ "추정한 것": "마루노우치선·게이오신선·신주쿠니시구치역·오에도선의 번선 좌우(일본 좌측 통행 원칙으로 추정), OSM에 없는 쪽 선로(승강장 옆으로 옮겨 만듦), 승강장 위 지붕·기둥 간격, 열차 모양",
+ "승강장 사진(링크)": [
+  "https://commons.wikimedia.org/wiki/File:JRE-Shinjuku-STA_Home1-2.jpg",
+  "https://commons.wikimedia.org/wiki/File:JRE-Shinjuku-STA_Home3-4.jpg",
+  "https://commons.wikimedia.org/wiki/File:JRE-Shinjuku-STA_Home5-6.jpg",
+  "https://commons.wikimedia.org/wiki/File:JRE-Shinjuku-STA_Home7-8.jpg",
+  "https://commons.wikimedia.org/wiki/File:JRE-Shinjuku-STA_Home9-10.jpg",
+  "https://commons.wikimedia.org/wiki/File:JRE-Shinjuku-STA_Home11-12.jpg",
+  "https://commons.wikimedia.org/wiki/File:JRE-Shinjuku-STA_Home13-14.jpg",
+  "https://commons.wikimedia.org/wiki/File:JRE-Shinjuku-STA_Home15-16.jpg",
+  "https://commons.wikimedia.org/wiki/File:Odakyu-Shinjuku-STA_Home1.jpg",
+  "https://commons.wikimedia.org/wiki/File:Odakyu-Shinjuku-STA_Home2-3.jpg",
+  "https://commons.wikimedia.org/wiki/File:Odakyu-Shinjuku-STA_Home4-5.jpg",
+  "https://commons.wikimedia.org/wiki/File:Odakyu-Shinjuku-STA_Home6.jpg",
+  "https://commons.wikimedia.org/wiki/File:Shinjuku-Sta-Odakyu-B1-Platform.JPG",
+  "https://commons.wikimedia.org/wiki/File:Keio-Shinjyuku-STA_Home1-2.jpg",
+  "https://commons.wikimedia.org/wiki/File:Keio-Shinjyuku-STA_Home2-3.jpg",
+  "https://commons.wikimedia.org/wiki/File:Keio-Shinjyuku-STA_Home3.jpg",
+  "https://commons.wikimedia.org/wiki/File:Tokyo-Metro_Shinjuku-STA_Platform1-2_2022.jpg",
+  "https://commons.wikimedia.org/wiki/File:Keio-new-line_Shinjuku-STA_Platform.jpg",
+  "https://commons.wikimedia.org/wiki/File:Toei-Oedo-line_Shinjuku-STA_Platform.jpg",
+  "https://commons.wikimedia.org/wiki/File:Toei_Shinjuku-Nishiguchi-Station_platform_20220516_121146.jpg"
+ ],
+ "사진 이용 조건": "CC BY-SA 4.0 (MaedaAkihiko), 지하 오다큐 사진만 CC BY-SA 3.0 (Nyao148) — 사이트는 링크만 걸고 사진을 복사하지 않음"
+}

@@ -30,3 +30,7 @@ GitHub Pages(Settings → Pages → Branch `main`, 폴더 `/docs`)를 켜면 두
 
 이 저장소의 화면과 자료는 위 자료를 가공한 것이며, 국토교통성이 만든 것이 아닙니다.
 층 높이·천장 높이·겉벽 높이는 추정값이에요(계산 방법은 NOTES.md).
+
+### 승강장·개찰 안 (2026-12-21)
+- `builder/platforms.py <shp 폴더> docs` — apply_ko 다음, path_ends·zones 앞에 실행. OpenStreetMap(`builder/osm/`, © OpenStreetMap contributors, ODbL)의 승강장·선로·개찰 안 보행선·계단을 가져와 기존 길에 잇고, 지하 승강장 층(P11 −10.5m, P20 −20m, P27 −26.5m, P37 −36.6m)을 만든다. 번선별 목적지(길찾기 '승강장'), 번선 안내판, 서 있는 열차, 승강장 사진 링크(위키미디어 공용)를 넣는다. 근거 목록: `docs/platform_sources.json`
+- 확인: `python3 tools/reach.py docs` (모든 번선 목적지에 개찰구 밖에서 갈 수 있는지)

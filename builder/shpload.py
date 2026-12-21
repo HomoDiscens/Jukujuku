@@ -1,6 +1,6 @@
 # 신주쿠 Shapefile 읽기 → 로컬 미터 좌표 (x 동쪽, z 남쪽), 원점은 v1과 같음
 import sys,glob,math
-sys.path.insert(0,'/home/claude/sjtools');from shpread import read_shp,read_dbf
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from shpread import read_shp,read_dbf
 LAT0,LON0=35.69118197426726,139.70041809965548
 MX=111320*math.cos(math.radians(LAT0));MZ=110950
 def tm(lon,lat):return ((lon-LON0)*MX,-(lat-LAT0)*MZ)
